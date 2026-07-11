@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorize | MediQ Access</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons & Services -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .auth-card-elite {
+            width: 100%;
+            max-width: 520px;
+            padding: 48px;
+            position: relative;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 6px;
+            border-radius: 100px;
+            margin-bottom: 32px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border-radius: 100px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: #fff;
+            color: #000;
+        }
+
+        .form-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .toggle-auth-type {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .toggle-auth-type a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 6px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .verification-badge {
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .auth-card-elite {
+                padding: 32px 24px;
+                border-radius: 24px;
+            }
+
+            .auth-tabs {
+                margin-bottom: 24px;
+            }
+
+            .nav-content {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .nav-content a:last-child {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-scene">
+        <div class="bg-blur-blob bg-blob-1"></div>
+        <div class="bg-blur-blob bg-blob-2"></div>
+    </div>
+
+    <nav class="navbar scrolled">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">
+                <i data-lucide="shield-check"></i> Medi<span class="logo-accent">Q</span>
+            </a>
+            <a href="index.html" style="color: var(--text-muted); text-decoration: none; font-weight: 600;">Back to
+                Home</a>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper">
+        <div class="auth-card-elite glass-card">
+            <div class="hs-auth-note"
+                style="margin-bottom:24px; background:rgba(14,165,233,0.1); border:1px solid rgba(14,165,233,0.2); color:var(--primary); border-radius:16px; padding:16px; display:flex; gap:12px; font-size:0.85rem;">
+                <i data-lucide="info" size="18" style="flex-shrink:0;"></i>
+                <p data-i18n="patient_note" style="margin:0;"><strong>Note:</strong> Patients do not need to login or
+                    register here. Use the search on the home page.</p>
+            </div>
+
+            <div class="auth-tabs" id="authTabs">
+                <button class="auth-tab active" onclick="switchRole('hospital')" id="tabHosp">Hospital</button>
+                <button class="auth-tab" onclick="switchRole('doctor')" id="tabDoc">Doctor</button>
+            </div>
+
+            <!-- HOSPITAL SECTION -->
+            <div id="hospitalSection" class="form-section active">
+                <!-- Login Form -->
+                <div id="hospLogin">
+                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Hospital Login</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 28px;">Access your hospital dashboard.</p>
+                    <form onsubmit="handleHospLogin(event)">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="hlEmail" class="glass-input" required placeholder="admin@hospital.com">
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="hlPass" class="glass-input" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Sign In</button>
+                    </form>
+                    <div class="toggle-auth-type">
+                        Don't have a hospital account? <a href="#" onclick="toggleHospAuth('reg')">Register Now</a>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <div id="hospReg" class="hidden">
+                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Hospital Registry</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 28px;">Initialize your hospital account.</p>
+                    <form onsubmit="handleHospReg(event)">
+                        <div class="input-group">
+                            <label>Hospital Name</label>
+                            <input type="text" id="hrName" class="glass-input" required placeholder="General City Hospital">
+                        </div>
+                        <div class="input-group">
+                            <label>Admin Email</label>
+                            <input type="email" id="hrEmail" class="glass-input" required placeholder="admin@hospital.com">
+                        </div>
+                        <div class="input-group">
+                            <label>Secure Password</label>
+                            <input type="password" id="hrPass" class="glass-input" required placeholder="••••••••">
+                        </div>
+                        <div class="input-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="hrConfirm" class="glass-input" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Create Registry
+                            Account</button>
+                    </form>
+                    <div class="toggle-auth-type">
+                        Already registered? <a href="#" onclick="toggleHospAuth('login')">Sign In</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCTOR SECTION -->
+            <div id="doctorSection" class="form-section">
+                <div id="docAuth">
+                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Doctor Portal</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 28px;">Manage your patients and professional
+                        profile.</p>
+
+                    <div id="docLogin">
+                        <form onsubmit="handleDocLogin(event)">
+                            <div class="input-group">
+                                <label>Doctor Email</label>
+                                <input type="email" id="dlEmail" class="glass-input" required placeholder="doctor@hospital.com">
+                            </div>
+                            <div class="input-group">
+                                <label>Password</label>
+                                <input type="password" id="dlPass" class="glass-input" required placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Portal
+                                Login</button>
+                        </form>
+                        <div class="toggle-auth-type">
+                            New here? <a href="#" onclick="toggleDocAuth('reg')">Join a Hospital</a>
+                        </div>
+                    </div>
+
+                    <div id="docStep1" class="hidden">
+                        <div class="verification-badge">
+                            <i data-lucide="shield-check" size="18"></i>
+                            Enter Hospital Join Code
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+                            Ask your hospital administrator for their unique 6-digit <strong>Join Code</strong> to
+                            register.
+                        </p>
+                        <div class="input-group">
+                            <label>Hospital Join Code</label>
+                            <input type="text" id="hJoinCode" class="glass-input" placeholder="HOSP-XXXXXX"
+                                style="text-transform: uppercase;">
+                        </div>
+                        <button class="btn-primary" style="width: 100%; padding: 14px;"
+                            onclick="verifyJoinCode()">Verify Code & Join</button>
+                        <div class="toggle-auth-type">
+                            Already have an account? <a href="#" onclick="toggleDocAuth('login')">Sign In</a>
+                        </div>
+                    </div>
+
+                    <div id="docStep2" class="hidden">
+                        <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Create Account</h2>
+                        <form onsubmit="handleDocReg(event)">
+                            <div class="input-group">
+                                <label>Your Name</label>
+                                <input type="text" id="drName" class="glass-input" required placeholder="Dr. John Doe">
+                            </div>
+                            <div class="input-group">
+                                <label>Professional Email</label>
+                                <input type="email" id="drEmail" class="glass-input" required placeholder="doctor@hospital.com">
+                            </div>
+                            <div class="input-group">
+                                <label>Portal Password</label>
+                                <input type="password" id="drPass" class="glass-input" required placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Finalize
+                                Doctor Portal</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/services/supabase.js"></script>
+    <script src="js/core/translations.js"></script>
+    <script>
+        lucide.createIcons();
+
+        const params = new URLSearchParams(window.location.search);
+        const role = params.get('role');
+        if (role === 'admin') {
+            document.getElementById('authTabs').classList.add('hidden');
+            switchRole('hospital');
+        } else if (role === 'doctor') {
+            document.getElementById('authTabs').classList.add('hidden');
+            switchRole('doctor');
+        }
+
+        function switchRole(role) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+            if (role === 'hospital') {
+                document.getElementById('tabHosp').classList.add('active');
+                document.getElementById('hospitalSection').classList.add('active');
+            } else {
+                document.getElementById('tabDoc').classList.add('active');
+                document.getElementById('doctorSection').classList.add('active');
+            }
+        }
+
+        function toggleHospAuth(type) {
+            if (type === 'reg') {
+                document.getElementById('hospLogin').classList.add('hidden');
+                document.getElementById('hospReg').classList.remove('hidden');
+            } else {
+                document.getElementById('hospReg').classList.add('hidden');
+                document.getElementById('hospLogin').classList.remove('hidden');
+            }
+        }
+
+        function toggleDocAuth(type) {
+            if (type === 'reg') {
+                document.getElementById('docLogin').classList.add('hidden');
+                document.getElementById('docStep1').classList.remove('hidden');
+            } else {
+                document.getElementById('docStep1').classList.add('hidden');
+                document.getElementById('docStep2').classList.add('hidden');
+                document.getElementById('docLogin').classList.remove('hidden');
+            }
+        }
+
+        // --- HOSPITAL AUTH ---
+
+        async function handleHospLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('hlEmail').value;
+            const pass = document.getElementById('hlPass').value;
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password: pass });
+            if (error) return alert(error.message);
+
+            // Verify they have a hospital record
+            const { data: hosp } = await window.supabaseClient
+                .from('hospitals')
+                .select('id')
+                .eq('admin_id', data.user.id)
+                .single();
+
+            if (!hosp) {
+                await window.supabaseClient.auth.signOut();
+                return alert("Account found, but no Hospital Registration exists. Please use the 'Sign Up' tab to register your hospital first.");
+            }
+
+            window.location.href = 'dashboards/admin.html';
+        }
+
+        async function handleHospReg(e) {
+            e.preventDefault();
+            const name = document.getElementById('hrName').value;
+            const email = document.getElementById('hrEmail').value;
+            const pass = document.getElementById('hrPass').value;
+            const confirm = document.getElementById('hrConfirm').value;
+
+            if (pass !== confirm) return alert("Passwords do not match.");
+
+            const { data, error } = await window.supabaseClient.auth.signUp({ email, password: pass });
+            if (error) return alert(error.message);
+
+            if (data.user) {
+                // Insert into HOSPITALS table per schema
+                const { error: insertError } = await window.supabaseClient.from('hospitals').insert({
+                    name: name,
+                    hospital_email: email,
+                    admin_id: data.user.id,
+                    onboarding_complete: false
+                });
+
+                if (insertError) {
+                    return alert("Auth successful, but hospital record creation failed: " + insertError.message);
+                }
+
+                alert("Hospital registered! If you haven't received a confirmation email, check your spam. Redirecting to setup portal...");
+                window.location.href = 'dashboards/admin.html';
+            }
+        }
+
+        // --- DOCTOR AUTH ---
+
+        async function handleDocLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('dlEmail').value;
+            const pass = document.getElementById('dlPass').value;
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password: pass });
+            if (error) return alert(error.message);
+
+            // Verify they have a profile record
+            const { data: profile } = await window.supabaseClient
+                .from('profiles')
+                .select('id')
+                .eq('id', data.user.id)
+                .single();
+
+            if (!profile) {
+                await window.supabaseClient.auth.signOut();
+                return alert("No doctor profile found for this account.");
+            }
+
+            window.location.href = 'dashboards/doctor.html';
+        }
+
+        let verifiedHospitalId = null;
+        async function verifyJoinCode() {
+            const code = document.getElementById('hJoinCode').value.trim().toUpperCase();
+            if (!code) return alert("Please enter a join code.");
+
+            // Get the hospital ID linked to this code
+            const { data: hosp, error } = await window.supabaseClient
+                .from('hospitals')
+                .select('id, name')
+                .eq('join_code', code)
+                .single();
+
+            if (error || !hosp) {
+                return alert("Invalid Join Code. Please check with your hospital admin.");
+            }
+
+            verifiedHospitalId = hosp.id;
+            alert(`Verified! You are joining: ${hosp.name}`);
+
+            document.getElementById('docStep1').classList.add('hidden');
+            document.getElementById('docStep2').classList.remove('hidden');
+        }
+
+        async function handleDocReg(e) {
+            e.preventDefault();
+            const name = document.getElementById('drName').value;
+            const email = document.getElementById('drEmail').value;
+            const pass = document.getElementById('drPass').value;
+
+            const { data, error } = await window.supabaseClient.auth.signUp({ email, password: pass });
+            if (error) return alert(error.message);
+
+            if (data.user) {
+                // Insert into PROFILES table per schema
+                const { error: insertError } = await window.supabaseClient.from('profiles').insert({
+                    id: data.user.id,
+                    name: name,
+                    email: email,
+                    hospital_id: verifiedHospitalId,
+                    onboarding_complete: false
+                });
+
+                if (insertError) {
+                    return alert("Auth successful, but doctor profile creation failed: " + insertError.message);
+                }
+
+                alert("Doctor portal active! Check your email for confirmation if required. Redirecting...");
+                window.location.href = 'dashboards/doctor.html';
+            }
+        }
+    </script>
+</body>
+
+</html>
