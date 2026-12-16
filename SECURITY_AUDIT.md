@@ -67,7 +67,14 @@ MediQ currently relies heavily on **client-side filtering** and **permissive Pos
 
 ---
 
-## 3. Verification Status Legend
+## 4. Final Security Review Enhancements (`sql/security_hardening_v2.sql`)
+
+Following the initial hardening pass, a second-pass security review identified and resolved five residual hardening gaps:
+1. **Doctor Token Field & Transition Control:** `protect_token_immutable_fields()` now blocks modification of `patient_name`, `patient_age`, `patient_phone`, `patient_email`, and `created_at`, and enforces valid status transitions (`pending`/`waiting` &rarr; `active` &rarr; `completed`; terminal states locked).
+2. **Explicit Admin Authorization:** `is_hospital_admin()` and `hospitals` `SELECT` policy no longer accept `hospital_email` JWT matching as authorization; only explicit `h.admin_id = auth.uid()` is accepted.
+3. **Feedback Privacy:** `public_hospital_feedback` omits `patient_name`, `patient_email`, and `patient_id`; raw `hospital_feedback` rows are readable only by the authoring patient or the hospital's verified admin.
+4. **Private Certificate Storage & Upload Validation:** Added private bucket `doctor-certificates` (`public = false`, 5 MB limit, `jpeg/png/webp/pdf` validation, owner/admin-only read, owner-only update/delete).
+5. **Join-Code Brute-Force Protection:** `verify_hospital_join_code()` now requires `auth.uid()`, enforces 6–32 character length, and rate-limits failed lookups via `public.join_code_attempts` (10 failures / 15 minutes).
 
 - **Source-Code Inspection:** All 10 findings above are directly confirmed in repository files.
 - **Live Database Verification:** Read-only REST checks confirm `hospitals`, `profiles`, `patients`, `tokens`, and `treatment_cost_estimates` are live on `fppxcjnewsrsyrywwvow.supabase.co`.

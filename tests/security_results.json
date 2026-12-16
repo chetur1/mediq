@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-16T12:30:58.924Z",
+  "timestamp": "2026-12-16T13:16:50.442Z",
   "results": [
     {
       "id": "PT-01",
@@ -13,7 +13,7 @@
       "id": "PT-02",
       "role": "Patient A",
       "description": "Cannot view Patient B record",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "rows=0",
       "status": "PASS"
     },
@@ -29,7 +29,7 @@
       "id": "PT-04",
       "role": "Patient A",
       "description": "Cannot retrieve Patient B token",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "rows=0",
       "status": "PASS"
     },
@@ -37,7 +37,7 @@
       "id": "PT-05",
       "role": "Patient A",
       "description": "Cannot cancel Patient B token",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "updated=0",
       "status": "PASS"
     },
@@ -45,7 +45,7 @@
       "id": "PT-06",
       "role": "Patient A",
       "description": "Cannot self-approve as doctor",
-      "expected": "Blocked (error)",
+      "expected": "Blocked (RLS error)",
       "actual": "new row violates row-level security policy for table \"profiles\"",
       "status": "PASS"
     },
@@ -53,7 +53,7 @@
       "id": "PT-07",
       "role": "Patient A",
       "description": "Cannot hijack hospital admin_id",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "updated=0",
       "status": "PASS"
     },
@@ -69,7 +69,7 @@
       "id": "DT-02",
       "role": "Doctor A",
       "description": "Cannot access Doctor B queue",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "rows=0",
       "status": "PASS"
     },
@@ -77,7 +77,7 @@
       "id": "DT-03",
       "role": "Doctor A",
       "description": "Cannot access Hospital B private record",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "rows=0",
       "status": "PASS"
     },
@@ -85,7 +85,7 @@
       "id": "DT-04",
       "role": "Doctor C",
       "description": "Cannot self-approve profile",
-      "expected": "Blocked (error or unchanged)",
+      "expected": "Blocked (error)",
       "actual": "Unauthorized: Only your hospital administrator can change approval status.",
       "status": "PASS"
     },
@@ -94,7 +94,23 @@
       "role": "Doctor A",
       "description": "Cannot modify token patient ownership",
       "expected": "Blocked (error)",
-      "actual": "Forbidden: Protected token ownership and numbering fields cannot be modified.",
+      "actual": "Forbidden: Protected token ownership, patient PII, and numbering fields cannot be modified.",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-06",
+      "role": "Doctor A",
+      "description": "Cannot modify patient PII fields on token",
+      "expected": "Blocked (error)",
+      "actual": "Forbidden: Protected token ownership, patient PII, and numbering fields cannot be modified.",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-07",
+      "role": "Doctor A",
+      "description": "Enforce valid token status transitions only",
+      "expected": "Invalid transitions blocked; valid pending->active->completed allowed",
+      "actual": "skipErr=Invalid status transition for doctor: pending -> completed is not permitted. | revertErr=Invalid status transition: cannot change terminal status completed to pending.",
       "status": "PASS"
     },
     {
@@ -109,7 +125,7 @@
       "id": "AT-02",
       "role": "Admin A",
       "description": "Cannot manage Hospital B",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (0 rows)",
       "actual": "updated=0",
       "status": "PASS"
     },
@@ -130,10 +146,42 @@
       "status": "PASS"
     },
     {
+      "id": "AT-05",
+      "role": "Impersonator",
+      "description": "Cannot use hospital_email match to impersonate Admin A",
+      "expected": "Blocked (0 rows)",
+      "actual": "updated=0",
+      "status": "PASS"
+    },
+    {
+      "id": "FB-01",
+      "role": "Patient B",
+      "description": "Cannot read Patient A private feedback PII",
+      "expected": "Blocked (0 rows)",
+      "actual": "rows=0",
+      "status": "PASS"
+    },
+    {
+      "id": "FB-02",
+      "role": "Anonymous",
+      "description": "public_hospital_feedback view exposes no patient PII",
+      "expected": "No patient_email/name/id columns",
+      "actual": "columns=id,hospital_id,rating,category,feedback_text,created_at",
+      "status": "PASS"
+    },
+    {
+      "id": "ST-01",
+      "role": "Patient A",
+      "description": "Reject invalid executable upload to doctor-certificates",
+      "expected": "Blocked (error)",
+      "actual": "mime type application/x-msdownload is not supported",
+      "status": "PASS"
+    },
+    {
       "id": "AN-01",
       "role": "Anonymous",
       "description": "Cannot retrieve patient records",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (permission denied)",
       "actual": "permission denied for table patients",
       "status": "PASS"
     },
@@ -141,7 +189,7 @@
       "id": "AN-02",
       "role": "Anonymous",
       "description": "Cannot retrieve private token records",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (permission denied)",
       "actual": "permission denied for table tokens",
       "status": "PASS"
     },
@@ -149,7 +197,7 @@
       "id": "AN-03",
       "role": "Anonymous",
       "description": "Cannot modify tokens",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (permission denied)",
       "actual": "permission denied for table tokens",
       "status": "PASS"
     },
@@ -157,7 +205,7 @@
       "id": "AN-04",
       "role": "Anonymous",
       "description": "Cannot access private doctor certificates/emails",
-      "expected": "Blocked (0 rows or error)",
+      "expected": "Blocked (permission denied)",
       "actual": "permission denied for table profiles",
       "status": "PASS"
     }

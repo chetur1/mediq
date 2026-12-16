@@ -22,12 +22,13 @@ If setting up a fresh database:
 
 If upgrading your **existing live MediQ database** (non-destructive, preserves all existing data):
 1. Open **Supabase Dashboard &rarr; SQL Editor &rarr; New Query**.
-2. Paste and run the entire contents of **`sql/security_hardening_migration.sql`**.
-   - Adds `tokens.service_date` and `tokens.patient_email` safely (`ADD COLUMN IF NOT EXISTS`).
-   - Backfills `service_date` from `created_at` and `patient_email` only where `patient_phone LIKE '%@%'`.
-   - Creates `uq_tokens_doctor_date_num` unique index.
-   - Replaces permissive `USING (true)` policies with strict ownership and hospital-isolation RLS policies.
-   - Installs `book_token_atomic`, `cancel_my_token`, `review_doctor_application`, `verify_hospital_join_code`, and `get_hospital_queue_stats`.
+2. Paste and run **`sql/security_hardening_migration.sql`** (if not already applied).
+3. Paste and run **`sql/security_hardening_v2.sql`** (Final Security Review upgrade):
+   - Enforces strict `admin_id = auth.uid()` hospital admin authorization (removes email-only matching).
+   - Locks `patient_name`, `patient_age`, `patient_phone`, `patient_email`, `created_at` on `tokens` and enforces a strict token status transition state machine (`pending`/`waiting` &rarr; `active` &rarr; `completed`).
+   - Anonymises `public_hospital_feedback` and restricts private `hospital_feedback` reads to author/hospital admin.
+   - Adds `doctor-certificates` private bucket with MIME/size/owner/delete controls.
+   - Adds rate limiting (`join_code_attempts`) to `verify_hospital_join_code`.
 
 ---
 

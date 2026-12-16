@@ -1,14 +1,14 @@
 /**
  * MediQ Concurrency Benchmark Suite (Method B: Advisory-Lock RPC book_token_atomic)
+ * Distinguishes duplicateTrialRatePct vs duplicateBookingRatePct.
  * Conditions: 5, 10, 25, 50 concurrent distinct patient clients | 10ms & 50ms injected delay
- * Preserves existing Method A baseline results from tests/concurrency_results.json if present.
  */
 const fs = require('fs');
 const { createClient } = require('@supabase/supabase-js');
 
 const SUPABASE_URL = 'https://fppxcjnewsrsyrywwvow.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__jSw54tJpXci-9B6fWGVqw_6-qVNlS_';
-const TRIALS = parseInt(process.env.TRIALS || '5', 10);
+const TRIALS = parseInt(process.env.TRIALS || '50', 10);
 const CLIENTS_LIST = [5, 10, 25, 50];
 const DELAYS_MS = [10, 50];
 const CACHE_FILE = 'tests/.bench_accounts.json';
@@ -59,7 +59,6 @@ async function run() {
     fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2));
   }
 
-  // Sign in cached patients or create up to 50 spaced out
   const patientClients = [];
   for (let i = 0; i < 50; i++) {
     if (cache.patients[i]) {
@@ -105,7 +104,7 @@ async function run() {
         continue;
       }
 
-      let totalAttempts = 0, successCount = 0, failCount = 0, duplicateTrials = 0;
+      let totalAttempts = 0, successCount = 0, failCount = 0, duplicateTrials = 0, duplicateBookings = 0;
       const latencies = [];
 
       for (let t = 0; t < TRIALS; t++) {
@@ -136,7 +135,11 @@ async function run() {
           if (r.error) failCount++;
           else { successCount++; nums.push(r.data.num); }
         }
-        if (new Set(nums).size < nums.length) duplicateTrials++;
+        const uniqueCount = new Set(nums).size;
+        if (uniqueCount < nums.length) {
+          duplicateTrials++;
+          duplicateBookings += (nums.length - uniqueCount);
+        }
       }
 
       latencies.sort((a, b) => a - b);
@@ -147,7 +150,8 @@ async function run() {
         totalAttempts,
         successfulBookings: successCount,
         failedBookings: failCount,
-        duplicateRatePct: Number(((duplicateTrials / TRIALS) * 100).toFixed(2)),
+        duplicateTrialRatePct: Number(((duplicateTrials / TRIALS) * 100).toFixed(2)),
+        duplicateBookingRatePct: successCount > 0 ? Number(((duplicateBookings / successCount) * 100).toFixed(2)) : 0,
         medianLatencyMs: percentile(latencies, 50),
         p95LatencyMs: percentile(latencies, 95),
         maxLatencyMs: latencies[latencies.length - 1] || 0
