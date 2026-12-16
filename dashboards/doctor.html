@@ -1178,7 +1178,6 @@
     <script src="../js/services/supabase.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="../js/services/email.js"></script>
-    <script src="../js/services/whatsapp.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         lucide.createIcons();
@@ -1675,7 +1674,6 @@
                     </div>
                     <div class="sch-status" style="width:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         ${t.status !== 'cancelled' ? `<button class="btn-set-amount" style="padding:6px 10px; font-size:0.73rem;" onclick="openCostModal(${t.id})">Set Amount</button>` : ''}
-                        ${t.patient_phone ? `<button class="btn-call" style="background:rgba(34, 197, 94, 0.1); color:#22c55e;" onclick="sendWhatsAppMessage('${t.patient_phone}', '${t.patient_name}', ${t.num}, 'active')"><i data-lucide="message-circle" size="14"></i></button>` : ''}
                         ${(t.status === 'pending' || t.status === 'waiting') ?
                         `<button class="btn-call" onclick="updateTokenStatus(${t.id}, 'active')">Call Patient</button>` :
                         (t.status === 'active' ?
@@ -1693,63 +1691,6 @@
             document.getElementById('statPending').textContent = active;
         }
 
-        /**
-         * Helper to send WhatsApp messages
-         */
-        async function sendWhatsAppMessage(phone, patientName, tokenNum, type = 'active', extraData = {}) {
-            if (!phone) return;
-
-            let templateName = "queue_status";
-            let variables = [];
-
-            if (type === 'active') {
-                // Variables for "Your turn": Doctor, CurrentNum, YourNum, Ahead(0)
-                variables = [doctorData.name, tokenNum, tokenNum, 0];
-            } else if (type === 'status_update') {
-                const { currentNum, ahead } = extraData;
-                // Variables: Doctor, CurrentNum, YourNum, Ahead
-                variables = [doctorData.name, currentNum, tokenNum, ahead];
-            }
-
-            // Send via our new variable-supporting service
-            const success = await window.WhatsAppService.sendMessage(templateName, phone, variables);
-            return success;
-        }
-
-        /**
-         * Notify ALL waiting patients about the current status
-         */
-        async function notifyAllWaitingPatients(currentNum) {
-            const today = new Date().toISOString().split('T')[0];
-
-            // Get all pending/waiting tokens for this doctor
-            const { data: waitingTokens } = await window.supabaseClient
-                .from('tokens')
-                .select('*')
-                .eq('doctor_id', doctorData.id)
-                .in('status', ['pending', 'waiting'])
-                .gte('created_at', today)
-                .order('num', { ascending: true });
-
-            if (!waitingTokens || waitingTokens.length === 0) return;
-
-            console.log(`Sending status updates to ${waitingTokens.length} patients...`);
-
-            // Send messages sequentially or in parallel? Seq is safer for API limits.
-            for (let i = 0; i < waitingTokens.length; i++) {
-                const t = waitingTokens[i];
-                if (t.patient_phone) {
-                    await sendWhatsAppMessage(
-                        t.patient_phone,
-                        t.patient_name,
-                        t.num,
-                        'status_update',
-                        { currentNum: currentNum, ahead: i } // 'i' is the count of people ahead in the sorted list
-                    );
-                }
-            }
-        }
-
         async function updateTokenStatus(id, stat) {
             const { data: updatedToken, error } = await window.supabaseClient
                 .from('tokens')
@@ -1759,12 +1700,6 @@
                 .single();
 
             if (error) return alert(error.message);
-
-            // If we just called a patient, notify them AND everyone else
-            if (stat === 'active') {
-                await sendWhatsAppMessage(updatedToken.patient_phone, updatedToken.patient_name, updatedToken.num, 'active');
-                await notifyAllWaitingPatients(updatedToken.num);
-            }
         }
 
         async function callNextPatient() {

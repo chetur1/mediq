@@ -1481,15 +1481,25 @@
         /* ── Load Hospitals Directory ────────────────────────── */
         async function loadHospitalsDirectory() {
             try {
-                const { data: hospitals, error } = await window.supabaseClient
-                    .from('hospitals')
+                let { data: hospitals, error } = await window.supabaseClient
+                    .from('public_hospitals')
                     .select('*')
                     .order('name', { ascending: true });
+
+                // Fallback to hospitals table if public_hospitals view not yet deployed
+                if (error) {
+                    const fb = await window.supabaseClient
+                        .from('hospitals')
+                        .select('id,name,address,photo_url,description,specialty,staff_count,total_beds,city,tagline')
+                        .order('name', { ascending: true });
+                    hospitals = fb.data;
+                    error = fb.error;
+                }
 
                 if (error) {
                     console.error('Error loading hospitals:', error);
                     const grid = document.getElementById('hospitalsGrid');
-                    if (grid) grid.innerHTML = `<p style="color: #f87171; grid-column: 1/-1; text-align: center; padding: 40px;">Error loading hospitals: ${error.message}</p>`;
+                    if (grid) grid.innerHTML = `<p style="color: #f87171; grid-column: 1/-1; text-align: center; padding: 40px;">Error loading hospitals.</p>`;
                     return;
                 }
 
@@ -1572,10 +1582,18 @@
         async function handleCancelToken(tokenId) {
             if (!confirm('Are you sure you want to cancel this consultation token?')) return;
             try {
-                const { error } = await window.supabaseClient
-                    .from('tokens')
-                    .update({ status: 'cancelled' })
-                    .eq('id', tokenId);
+                let { error } = await window.supabaseClient.rpc('cancel_my_token', {
+                    p_token_id: tokenId
+                });
+
+                if (error && (error.code === 'PGRST202' || (error.message && error.message.includes('cancel_my_token')))) {
+                    const fb = await window.supabaseClient
+                        .from('tokens')
+                        .update({ status: 'cancelled' })
+                        .eq('id', tokenId)
+                        .eq('patient_id', currentUser.id);
+                    error = fb.error;
+                }
 
                 if (error) throw error;
                 alert('Token cancelled.');
@@ -1863,17 +1881,14 @@
 
         /* ── Realtime Subscriptions for Tokens, Hospitals & Costs ── */
         function setupRealtimeQueueListener() {
-            // Live queue listener
+            // Live queue listener scoped strictly to authenticated patient
             if (!realtimeChannel) {
                 realtimeChannel = window.supabaseClient
-                    .channel('patient-realtime-tokens')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'tokens' }, async (payload) => {
-                        console.log('⚡ Realtime token update received:', payload);
+                    .channel('patient-realtime-tokens-' + currentUser.id)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'tokens', filter: `patient_id=eq.${currentUser.id}` }, async () => {
                         await loadMyTokens();
                     })
-                    .subscribe((status) => {
-                        console.log('Realtime tokens subscription status:', status);
-                    });
+                    .subscribe();
             }
 
             // Live hospitals directory listener

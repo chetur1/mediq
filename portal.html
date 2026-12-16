@@ -1001,12 +1001,21 @@
                     }
                 } catch(e) {}
 
-                const { data: firstHosp } = await window.supabaseClient
-                    .from('hospitals')
+                let { data: firstHosp, error: fhErr } = await window.supabaseClient
+                    .from('public_hospitals')
                     .select('id')
                     .not('name', 'ilike', '%Sangameshwar%')
                     .limit(1)
                     .maybeSingle();
+                if (fhErr) {
+                    const fb = await window.supabaseClient
+                        .from('hospitals')
+                        .select('id')
+                        .not('name', 'ilike', '%Sangameshwar%')
+                        .limit(1)
+                        .maybeSingle();
+                    firstHosp = fb.data;
+                }
                 
                 if (firstHosp) {
                     hId = firstHosp.id;
@@ -1019,12 +1028,20 @@
                 }
             }
 
-            // 1. Load Hospital
-            const { data: hosp } = await window.supabaseClient
-                .from('hospitals')
+            // 1. Load Hospital (via public view with safe fallback)
+            let { data: hosp, error: hViewErr } = await window.supabaseClient
+                .from('public_hospitals')
                 .select('*')
                 .eq('id', hId)
                 .single();
+            if (hViewErr) {
+                const fb = await window.supabaseClient
+                    .from('hospitals')
+                    .select('id,name,address,photo_url,description,specialty,staff_count,onboarding_complete,tagline,established_year,total_beds,patients_per_year,city,services,equipment_list,gallery_images')
+                    .eq('id', hId)
+                    .single();
+                hosp = fb.data;
+            }
 
             if (hosp) {
                 document.getElementById('mainHospName').innerText = hosp.name || 'Hospital Profile';
@@ -1314,35 +1331,44 @@
             btn.textContent = 'Verifying & Generating...';
 
             try {
-                // Get next token number for TODAY ONLY
-                // We use a more robust check: select ALL for today to avoid missed indexes
-                const today = new Date().toISOString().split('T')[0];
-                const startOfDay = today + 'T00:00:00Z'; // Force UTC midnight comparison
+                // Transaction-safe atomic token booking via PostgreSQL advisory lock RPC
+                let { data, error } = await window.supabaseClient.rpc('book_token_atomic', {
+                    p_doctor_id: selectedDocId,
+                    p_patient_name: name,
+                    p_patient_age: parsedAge,
+                    p_patient_email: email
+                });
 
-                const { data: lastT } = await window.supabaseClient
-                    .from('tokens')
-                    .select('num')
-                    .eq('doctor_id', selectedDocId)
-                    .gte('created_at', startOfDay)
-                    .order('num', { ascending: false })
-                    .limit(1)
-                    .maybeSingle();
+                // Graceful fallback if security migration RPC is not yet deployed
+                if (error && (error.code === 'PGRST202' || (error.message && error.message.includes('book_token_atomic')))) {
+                    const today = new Date().toISOString().split('T')[0];
+                    const startOfDay = today + 'T00:00:00Z';
+                    const { data: lastT } = await window.supabaseClient
+                        .from('tokens')
+                        .select('num')
+                        .eq('doctor_id', selectedDocId)
+                        .gte('created_at', startOfDay)
+                        .order('num', { ascending: false })
+                        .limit(1)
+                        .maybeSingle();
 
-                const nextNum = (lastT?.num || 0) + 1;
-
-                const { data, error } = await window.supabaseClient
-                    .from('tokens')
-                    .insert({
-                        doctor_id: selectedDocId,
-                        patient_id: session.user.id, // Mandatory User ID
-                        patient_name: name,
-                        patient_age: parsedAge,
-                        patient_phone: email,
-                        num: nextNum,
-                        status: 'pending'
-                    })
-                    .select()
-                    .single();
+                    const nextNum = (lastT?.num || 0) + 1;
+                    const fb = await window.supabaseClient
+                        .from('tokens')
+                        .insert({
+                            doctor_id: selectedDocId,
+                            patient_id: session.user.id,
+                            patient_name: name,
+                            patient_age: parsedAge,
+                            patient_phone: email,
+                            num: nextNum,
+                            status: 'pending'
+                        })
+                        .select()
+                        .single();
+                    data = fb.data;
+                    error = fb.error;
+                }
 
                 if (error) {
                     // Check if it's our Business Rule exception

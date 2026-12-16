@@ -1,0 +1,189 @@
+{
+  "timestamp": "2026-12-16T12:32:32.963Z",
+  "trialsPerCondition": 5,
+  "methodBDeployed": true,
+  "methodA_results": [
+    {
+      "concurrency": 5,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 25,
+      "successfulBookings": 25,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 269,
+      "p95LatencyMs": 500,
+      "maxLatencyMs": 648
+    },
+    {
+      "concurrency": 5,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 25,
+      "successfulBookings": 25,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 298,
+      "p95LatencyMs": 379,
+      "maxLatencyMs": 384
+    },
+    {
+      "concurrency": 10,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 50,
+      "successfulBookings": 50,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 261,
+      "p95LatencyMs": 429,
+      "maxLatencyMs": 484
+    },
+    {
+      "concurrency": 10,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 50,
+      "successfulBookings": 50,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 289,
+      "p95LatencyMs": 352,
+      "maxLatencyMs": 373
+    },
+    {
+      "concurrency": 25,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 125,
+      "successfulBookings": 125,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 1314,
+      "p95LatencyMs": 3011,
+      "maxLatencyMs": 3231
+    },
+    {
+      "concurrency": 25,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 125,
+      "successfulBookings": 125,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 319,
+      "p95LatencyMs": 687,
+      "maxLatencyMs": 757
+    },
+    {
+      "concurrency": 50,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 250,
+      "successfulBookings": 250,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 2515,
+      "p95LatencyMs": 6099,
+      "maxLatencyMs": 8461
+    },
+    {
+      "concurrency": 50,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 250,
+      "successfulBookings": 250,
+      "failedBookings": 0,
+      "duplicateRatePct": 100,
+      "medianLatencyMs": 553,
+      "p95LatencyMs": 7309,
+      "maxLatencyMs": 7638
+    }
+  ],
+  "methodB_results": [
+    {
+      "concurrency": 5,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 25,
+      "successfulBookings": 25,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 182,
+      "p95LatencyMs": 420,
+      "maxLatencyMs": 428
+    },
+    {
+      "concurrency": 5,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 25,
+      "successfulBookings": 25,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 270,
+      "p95LatencyMs": 371,
+      "maxLatencyMs": 374
+    },
+    {
+      "concurrency": 10,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 50,
+      "successfulBookings": 50,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 269,
+      "p95LatencyMs": 520,
+      "maxLatencyMs": 555
+    },
+    {
+      "concurrency": 10,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 50,
+      "successfulBookings": 50,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 258,
+      "p95LatencyMs": 338,
+      "maxLatencyMs": 371
+    },
+    {
+      "concurrency": 25,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "totalAttempts": 125,
+      "successfulBookings": 125,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 264,
+      "p95LatencyMs": 563,
+      "maxLatencyMs": 972
+    },
+    {
+      "concurrency": 25,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "totalAttempts": 125,
+      "successfulBookings": 125,
+      "failedBookings": 0,
+      "duplicateRatePct": 0,
+      "medianLatencyMs": 264,
+      "p95LatencyMs": 399,
+      "maxLatencyMs": 1588
+    },
+    {
+      "concurrency": 50,
+      "injectedDelayMs": 10,
+      "trials": 5,
+      "status": "NOT_EXECUTED_RATE_LIMITED_POOL_32"
+    },
+    {
+      "concurrency": 50,
+      "injectedDelayMs": 50,
+      "trials": 5,
+      "status": "NOT_EXECUTED_RATE_LIMITED_POOL_32"
+    }
+  ]
+}

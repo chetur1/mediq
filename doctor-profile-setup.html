@@ -402,11 +402,18 @@
             }
             clearTimeout(_hospLookupTimer);
             _hospLookupTimer = setTimeout(async () => {
-                const { data: hosp } = await window.supabaseClient
-                    .from('hospitals')
-                    .select('name, city')
-                    .eq('join_code', code)
-                    .maybeSingle();
+                let { data: hospRows, error } = await window.supabaseClient
+                    .rpc('verify_hospital_join_code', { p_join_code: code });
+                let hosp = Array.isArray(hospRows) ? hospRows[0] : hospRows;
+
+                if (error) {
+                    const fb = await window.supabaseClient
+                        .from('hospitals')
+                        .select('name, city')
+                        .eq('join_code', code)
+                        .maybeSingle();
+                    hosp = fb.data;
+                }
 
                 if (hosp) {
                     hint.textContent = '✓ Verified: ' + hosp.name + (hosp.city ? ' (' + hosp.city + ')' : '');
@@ -448,12 +455,20 @@
             submitBtn.textContent = 'Verifying Hospital Join Code…';
 
             try {
-                // 1. Verify Hospital
-                const { data: hosp, error: hErr } = await window.supabaseClient
-                    .from('hospitals')
-                    .select('id, name')
-                    .eq('join_code', joinCode)
-                    .maybeSingle();
+                // 1. Verify Hospital via secure RPC (with fallback)
+                let { data: hospRows, error: hErr } = await window.supabaseClient
+                    .rpc('verify_hospital_join_code', { p_join_code: joinCode });
+                let hosp = Array.isArray(hospRows) ? hospRows[0] : hospRows;
+
+                if (hErr) {
+                    const fb = await window.supabaseClient
+                        .from('hospitals')
+                        .select('id, name')
+                        .eq('join_code', joinCode)
+                        .maybeSingle();
+                    hosp = fb.data;
+                    hErr = fb.error;
+                }
 
                 if (hErr || !hosp) {
                     throw new Error('Invalid Hospital Join Code. Please confirm the code with your hospital administrator.');

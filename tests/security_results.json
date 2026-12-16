@@ -1,0 +1,165 @@
+{
+  "timestamp": "2026-12-16T12:30:58.924Z",
+  "results": [
+    {
+      "id": "PT-01",
+      "role": "Patient A",
+      "description": "View own patient record",
+      "expected": "Allowed (1 row)",
+      "actual": "rows=1",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-02",
+      "role": "Patient A",
+      "description": "Cannot view Patient B record",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "rows=0",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-03",
+      "role": "Patient A",
+      "description": "View own token",
+      "expected": "Allowed (1 row)",
+      "actual": "rows=1",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-04",
+      "role": "Patient A",
+      "description": "Cannot retrieve Patient B token",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "rows=0",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-05",
+      "role": "Patient A",
+      "description": "Cannot cancel Patient B token",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "updated=0",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-06",
+      "role": "Patient A",
+      "description": "Cannot self-approve as doctor",
+      "expected": "Blocked (error)",
+      "actual": "new row violates row-level security policy for table \"profiles\"",
+      "status": "PASS"
+    },
+    {
+      "id": "PT-07",
+      "role": "Patient A",
+      "description": "Cannot hijack hospital admin_id",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "updated=0",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-01",
+      "role": "Doctor A",
+      "description": "View assigned doctor queue",
+      "expected": "Allowed (>=1 row)",
+      "actual": "rows=1",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-02",
+      "role": "Doctor A",
+      "description": "Cannot access Doctor B queue",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "rows=0",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-03",
+      "role": "Doctor A",
+      "description": "Cannot access Hospital B private record",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "rows=0",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-04",
+      "role": "Doctor C",
+      "description": "Cannot self-approve profile",
+      "expected": "Blocked (error or unchanged)",
+      "actual": "Unauthorized: Only your hospital administrator can change approval status.",
+      "status": "PASS"
+    },
+    {
+      "id": "DT-05",
+      "role": "Doctor A",
+      "description": "Cannot modify token patient ownership",
+      "expected": "Blocked (error)",
+      "actual": "Forbidden: Protected token ownership and numbering fields cannot be modified.",
+      "status": "PASS"
+    },
+    {
+      "id": "AT-01",
+      "role": "Admin A",
+      "description": "Manage own hospital",
+      "expected": "Allowed (1 row)",
+      "actual": "rows=1",
+      "status": "PASS"
+    },
+    {
+      "id": "AT-02",
+      "role": "Admin A",
+      "description": "Cannot manage Hospital B",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "updated=0",
+      "status": "PASS"
+    },
+    {
+      "id": "AT-03",
+      "role": "Admin A",
+      "description": "Approve doctor in own hospital via RPC",
+      "expected": "Allowed (approved)",
+      "actual": "status=approved",
+      "status": "PASS"
+    },
+    {
+      "id": "AT-04",
+      "role": "Admin A",
+      "description": "Cannot reject/approve doctor in Hospital B",
+      "expected": "Blocked (error)",
+      "actual": "Unauthorized: Only the assigned hospital administrator can review this application.",
+      "status": "PASS"
+    },
+    {
+      "id": "AN-01",
+      "role": "Anonymous",
+      "description": "Cannot retrieve patient records",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "permission denied for table patients",
+      "status": "PASS"
+    },
+    {
+      "id": "AN-02",
+      "role": "Anonymous",
+      "description": "Cannot retrieve private token records",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "permission denied for table tokens",
+      "status": "PASS"
+    },
+    {
+      "id": "AN-03",
+      "role": "Anonymous",
+      "description": "Cannot modify tokens",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "permission denied for table tokens",
+      "status": "PASS"
+    },
+    {
+      "id": "AN-04",
+      "role": "Anonymous",
+      "description": "Cannot access private doctor certificates/emails",
+      "expected": "Blocked (0 rows or error)",
+      "actual": "permission denied for table profiles",
+      "status": "PASS"
+    }
+  ]
+}

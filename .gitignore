@@ -13,3 +13,4 @@ node_modules/
 dist/
 build/
 scratch/
+tests/.bench_accounts.json
