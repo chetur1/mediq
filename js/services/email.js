@@ -1,59 +1,103 @@
 /**
  * EmailService — powered by EmailJS
- * Sends token notifications to patients via Email.
- * 
- * Free Tier: 200 emails / month.
+ * Sends token confirmation notifications to patients via Email.
  */
 
 const EmailService = {
-    // You will get these from emailjs.com
-    SERVICE_ID: 'service_ljrek8r',
-    TEMPLATE_ID: 'template_p35ueyn',
-    PUBLIC_KEY: 'fURKTIgFAbApicLjY',
+    SERVICE_ID: 'Chetan@1200',
+    TEMPLATE_ID: 'template_vt56ykl',
+    PUBLIC_KEY: 'hZqL1DmptrqbgZ9p3',
+    _initialized: false,
+    _sentBookings: new Set(),
 
     init() {
-        if (this.PUBLIC_KEY !== 'YOUR_PUBLIC_KEY') {
-            emailjs.init(this.PUBLIC_KEY);
+        try {
+            if (typeof emailjs === 'undefined') {
+                console.warn('EmailService: EmailJS SDK not loaded yet.');
+                return false;
+            }
+            if (!this.PUBLIC_KEY || this.PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
+                console.warn('EmailService: Missing EmailJS Public Key.');
+                return false;
+            }
+            if (!this._initialized) {
+                emailjs.init({ publicKey: this.PUBLIC_KEY });
+                this._initialized = true;
+            }
+            return true;
+        } catch (err) {
+            console.error('EmailService initialization failed:', err);
+            return false;
         }
     },
 
+    isValidEmail(email) {
+        if (typeof email !== 'string') return false;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    },
+
     /**
-     * Send email notification
+     * Send token confirmation email notification
+     * Returns { success: boolean, error?: string, status?: number }
      */
-    async sendEmail(toEmail, patientName, tokenNum, doctorName, hospName) {
-        if (this.PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
-            console.warn("EmailService: Please set your EmailJS credentials!");
-            return false;
+    async sendEmail(patientEmail, patientName, tokenNum, doctorName, hospName, bookingId = null) {
+        const cleanEmail = (patientEmail || '').trim();
+        const cleanName = (patientName || '').trim();
+        const cleanDoc = (doctorName || '').trim();
+        const cleanHosp = (hospName || '').trim();
+        const cleanToken = tokenNum !== null && tokenNum !== undefined ? String(tokenNum).trim() : '';
+
+        if (!this.isValidEmail(cleanEmail)) {
+            return { success: false, error: 'Invalid patient email address.' };
+        }
+
+        if (!cleanName || !cleanToken || !cleanDoc || !cleanHosp) {
+            return { success: false, error: 'Missing required email template parameters.' };
+        }
+
+        if (bookingId !== null && bookingId !== undefined) {
+            const dedupeKey = String(bookingId);
+            if (this._sentBookings.has(dedupeKey)) {
+                console.warn('EmailService: Duplicate email prevented for booking ID:', dedupeKey);
+                return { success: true, deduplicated: true };
+            }
+        }
+
+        if (!this._initialized && !this.init()) {
+            return { success: false, error: 'EmailJS SDK could not be initialized.' };
         }
 
         const templateParams = {
-            to_email: toEmail,
-            patient_name: patientName,
-            token_number: tokenNum,
-            doctor_name: doctorName,
-            hospital_name: hospName,
-            reply_to: 'support@mediq.com'
+            patient_email: cleanEmail,
+            patient_name: cleanName,
+            token_number: cleanToken,
+            doctor_name: cleanDoc,
+            hospital_name: cleanHosp
         };
 
         try {
             const response = await emailjs.send(this.SERVICE_ID, this.TEMPLATE_ID, templateParams);
+            if (bookingId !== null && bookingId !== undefined) {
+                this._sentBookings.add(String(bookingId));
+            }
             console.log('✅ Email sent successfully!', response.status, response.text);
-            return true;
+            return { success: true, status: response.status };
         } catch (error) {
-            console.error('❌ Email failed to send:', error);
-            return false;
+            const errMsg = error?.text || error?.message || 'Network or EmailJS delivery failure.';
+            console.error('❌ Email failed to send:', errMsg);
+            return { success: false, error: errMsg };
         }
     }
 };
 
-// Initialize
+// Initialize on load if SDK is already present
 EmailService.init();
 
-// Expose globally as a drop-in replacement or addition
+// Expose globally
 window.EmailService = EmailService;
-// We also alias it to window.SMSService to avoid breaking existing code immediately
 window.SMSService = {
-    async notifyTokenBooked(email, name, nextNum, docName, hospName) {
-        return EmailService.sendEmail(email, name, nextNum, docName, hospName);
+    async notifyTokenBooked(email, name, nextNum, docName, hospName, bookingId = null) {
+        const res = await EmailService.sendEmail(email, name, nextNum, docName, hospName, bookingId);
+        return Boolean(res && res.success);
     }
 };

@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Authorize | MediQ Access</title>
+    <title>Authorize | MediQ Healthcare Network</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
         rel="stylesheet">
 
-    <!-- Icons & Services -->
+    <!-- Icons & Supabase SDK -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
@@ -24,47 +24,87 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 40px 24px;
+            padding: 80px 20px 40px;
         }
 
         .auth-card-elite {
             width: 100%;
-            max-width: 520px;
-            padding: 48px;
+            max-width: 540px;
+            padding: 40px 36px;
             position: relative;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            color: #f8fafc;
         }
 
         .auth-tabs {
             display: flex;
-            gap: 12px;
-            background: rgba(15, 23, 42, 0.5);
-            padding: 6px;
+            gap: 6px;
+            background: rgba(2, 6, 23, 0.6);
+            padding: 5px;
             border-radius: 100px;
-            margin-bottom: 32px;
-            border: 1px solid var(--glass-border);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .auth-tab {
             flex: 1;
-            padding: 10px;
+            padding: 9px 12px;
             border-radius: 100px;
             border: none;
             background: transparent;
-            color: var(--text-muted);
+            color: #94a3b8;
             font-weight: 600;
             font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .auth-tab.active {
-            background: #fff;
-            color: #000;
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .mode-toggle-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .mode-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .mode-switch-btn {
+            background: none;
+            border: none;
+            color: #38bdf8;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 8px;
+            transition: opacity 0.2s;
+        }
+
+        .mode-switch-btn:hover {
+            text-decoration: underline;
         }
 
         .form-section {
             display: none;
-            animation: fadeIn 0.4s ease-out forwards;
+            animation: fadeIn 0.3s ease-out forwards;
         }
 
         .form-section.active {
@@ -72,74 +112,233 @@
         }
 
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+            text-align: left;
         }
 
         .input-group label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            color: var(--text);
-            margin-bottom: 8px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
-        .toggle-auth-type {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 0.9rem;
-            color: var(--text-muted);
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.6);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
         }
 
-        .toggle-auth-type a {
-            color: var(--primary);
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+            background: rgba(15, 23, 42, 0.85);
+        }
+
+        .input-group input::placeholder {
+            color: #64748b;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
             font-weight: 600;
-            text-decoration: none;
-            margin-left: 6px;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-google:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-google:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider-or {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .divider-or::before,
+        .divider-or::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.45);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-status {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .auth-status.info {
+            display: flex;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            color: #38bdf8;
+        }
+
+        .auth-status.error {
+            display: flex;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+
+        .auth-status.success {
+            display: flex;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #4ade80;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .role-hint {
+            background: rgba(14, 165, 233, 0.08);
+            border: 1px solid rgba(14, 165, 233, 0.18);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .role-hint strong {
+            color: #38bdf8;
+        }
+
+        .verification-badge {
+            background: rgba(14, 165, 233, 0.1);
+            color: #38bdf8;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(14, 165, 233, 0.25);
         }
 
         .hidden {
             display: none !important;
         }
 
-        .verification-badge {
-            background: rgba(14, 165, 233, 0.1);
-            color: var(--primary);
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            margin-bottom: 24px;
-            display: flex;
+        #fullPageLoader {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(10, 15, 28, 0.94);
+            backdrop-filter: blur(10px);
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
-            border: 1px solid rgba(14, 165, 233, 0.2);
-        }
-
-        @media (max-width: 768px) {
-            .auth-card-elite {
-                padding: 32px 24px;
-                border-radius: 24px;
-            }
-
-            .auth-tabs {
-                margin-bottom: 24px;
-            }
-
-            .nav-content {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            .nav-content a:last-child {
-                font-size: 0.8rem;
-            }
+            justify-content: center;
+            gap: 16px;
         }
     </style>
 </head>
 
 <body>
+    <!-- Full-page loader for OAuth transition & session verification -->
+    <div id="fullPageLoader">
+        <div style="width: 50px; height: 50px; border: 3px solid rgba(14, 165, 233, 0.2); border-top-color: #0ea5e9; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+        <p id="loaderMsg" style="color: #cbd5e1; font-family: 'Inter', sans-serif; font-size: 0.95rem; margin: 0; font-weight: 500;">Signing you inâ€¦</p>
+    </div>
+
     <div class="bg-scene">
         <div class="bg-blur-blob bg-blob-1"></div>
         <div class="bg-blur-blob bg-blob-2"></div>
@@ -150,323 +349,1185 @@
             <a href="index.html" class="logo">
                 <i data-lucide="shield-check"></i> Medi<span class="logo-accent">Q</span>
             </a>
-            <a href="index.html" style="color: var(--text-muted); text-decoration: none; font-weight: 600;">Back to
-                Home</a>
+            <a href="index.html" style="color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.88rem;">Back to Home</a>
         </div>
     </nav>
 
     <div class="auth-wrapper">
-        <div class="auth-card-elite glass-card">
-            <div class="hs-auth-note"
-                style="margin-bottom:24px; background:rgba(14,165,233,0.1); border:1px solid rgba(14,165,233,0.2); color:var(--primary); border-radius:16px; padding:16px; display:flex; gap:12px; font-size:0.85rem;">
-                <i data-lucide="info" size="18" style="flex-shrink:0;"></i>
-                <p data-i18n="patient_note" style="margin:0;"><strong>Note:</strong> Patients do not need to login or
-                    register here. Use the search on the home page.</p>
-            </div>
+        <div class="auth-card-elite">
 
+            <!-- Primary Role Navigation Tabs -->
             <div class="auth-tabs" id="authTabs">
-                <button class="auth-tab active" onclick="switchRole('hospital')" id="tabHosp">Hospital</button>
-                <button class="auth-tab" onclick="switchRole('doctor')" id="tabDoc">Doctor</button>
+                <button class="auth-tab active" onclick="setRole('hospital')" id="tabHosp">Hospital Admin</button>
+                <button class="auth-tab" onclick="setRole('doctor')" id="tabDoc">Doctor Portal</button>
+                <button class="auth-tab" onclick="setRole('patient')" id="tabPatient">Patient / User</button>
             </div>
 
-            <!-- HOSPITAL SECTION -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+                 1. HOSPITAL SECTION (Login & Registration)
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
             <div id="hospitalSection" class="form-section active">
-                <!-- Login Form -->
-                <div id="hospLogin">
-                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Hospital Login</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 28px;">Access your hospital dashboard.</p>
-                    <form onsubmit="handleHospLogin(event)">
+
+                <!-- 1A: Hospital Login Form -->
+                <div id="hospLoginBox">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Hospital Sign In</h2>
+                        <button class="mode-switch-btn" onclick="setHospitalMode('register')">New Hospital? Register &rarr;</button>
+                    </div>
+
+                    <div class="role-hint">
+                        <strong>Hospital Facility Access:</strong> Access bed tracking, doctor scheduling, and token queue metrics.
+                    </div>
+
+                    <!-- Google OAuth Option -->
+                    <button class="btn-google" id="hospGoogleLoginBtn" onclick="handleGoogleOAuth('hospital', 'login')">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Continue with Google as Hospital Admin
+                    </button>
+
+                    <div class="divider-or">or with email</div>
+
+                    <!-- Manual Login Form -->
+                    <form onsubmit="handleManualHospitalLogin(event)">
                         <div class="input-group">
-                            <label>Email Address</label>
-                            <input type="email" id="hlEmail" class="glass-input" required placeholder="admin@hospital.com">
+                            <label>Admin Email</label>
+                            <input type="email" id="hlEmail" placeholder="admin@hospital.com" required>
                         </div>
                         <div class="input-group">
                             <label>Password</label>
-                            <input type="password" id="hlPass" class="glass-input" required placeholder="••••••••">
+                            <input type="password" id="hlPassword" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
                         </div>
-                        <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Sign In</button>
+                        <button type="submit" class="btn-submit" id="hlSubmitBtn">Sign In to Hospital Dashboard</button>
                     </form>
-                    <div class="toggle-auth-type">
-                        Don't have a hospital account? <a href="#" onclick="toggleHospAuth('reg')">Register Now</a>
+
+                    <div class="auth-status" id="hlStatus">
+                        <div class="spinner"></div>
+                        <span id="hlStatusText"></span>
                     </div>
                 </div>
 
-                <!-- Registration Form -->
-                <div id="hospReg" class="hidden">
-                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Hospital Registry</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 28px;">Initialize your hospital account.</p>
-                    <form onsubmit="handleHospReg(event)">
+                <!-- 1B: Hospital Registration Form -->
+                <div id="hospRegisterBox" class="hidden">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Register Hospital</h2>
+                        <button class="mode-switch-btn" onclick="setHospitalMode('login')">&larr; Already Registered? Sign In</button>
+                    </div>
+
+                    <div class="role-hint">
+                        <strong>Enroll Facility:</strong> Create your hospital account, configure services, and get your unique Doctor Join Code.
+                    </div>
+
+                    <!-- Google Registration Option -->
+                    <button class="btn-google" id="hospGoogleRegBtn" onclick="handleGoogleHospitalRegistration()">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Register Facility with Google
+                    </button>
+
+                    <div class="divider-or">or enter manual details</div>
+
+                    <!-- Manual Registration Form -->
+                    <form onsubmit="handleManualHospitalRegister(event)">
                         <div class="input-group">
-                            <label>Hospital Name</label>
-                            <input type="text" id="hrName" class="glass-input" required placeholder="General City Hospital">
+                            <label>Hospital / Clinic Name *</label>
+                            <input type="text" id="hrName" placeholder="e.g. City Life Multi-Specialty Hospital" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="input-group">
+                                <label>City / Location *</label>
+                                <input type="text" id="hrCity" placeholder="e.g. Mumbai" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Contact Phone</label>
+                                <input type="tel" id="hrPhone" placeholder="+91 98765 43210">
+                            </div>
                         </div>
                         <div class="input-group">
-                            <label>Admin Email</label>
-                            <input type="email" id="hrEmail" class="glass-input" required placeholder="admin@hospital.com">
+                            <label>Admin Full Name</label>
+                            <input type="text" id="hrAdminName" placeholder="e.g. Dr. Rajesh Sharma">
                         </div>
                         <div class="input-group">
-                            <label>Secure Password</label>
-                            <input type="password" id="hrPass" class="glass-input" required placeholder="••••••••">
+                            <label>Official Hospital Email *</label>
+                            <input type="email" id="hrEmail" placeholder="admin@hospital.com" required>
                         </div>
                         <div class="input-group">
-                            <label>Confirm Password</label>
-                            <input type="password" id="hrConfirm" class="glass-input" required placeholder="••••••••">
+                            <label>Secure Password *</label>
+                            <input type="password" id="hrPassword" placeholder="Minimum 6 characters" minlength="6" required>
                         </div>
-                        <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Create Registry
-                            Account</button>
+                        <button type="submit" class="btn-submit" id="hrSubmitBtn">Create & Activate Hospital</button>
                     </form>
-                    <div class="toggle-auth-type">
-                        Already registered? <a href="#" onclick="toggleHospAuth('login')">Sign In</a>
+
+                    <div class="auth-status" id="hrStatus">
+                        <div class="spinner"></div>
+                        <span id="hrStatusText"></span>
                     </div>
                 </div>
+
             </div>
 
-            <!-- DOCTOR SECTION -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+                 2. DOCTOR SECTION (Login & Join via Code)
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
             <div id="doctorSection" class="form-section">
-                <div id="docAuth">
-                    <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Doctor Portal</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 28px;">Manage your patients and professional
-                        profile.</p>
 
-                    <div id="docLogin">
-                        <form onsubmit="handleDocLogin(event)">
-                            <div class="input-group">
-                                <label>Doctor Email</label>
-                                <input type="email" id="dlEmail" class="glass-input" required placeholder="doctor@hospital.com">
-                            </div>
-                            <div class="input-group">
-                                <label>Password</label>
-                                <input type="password" id="dlPass" class="glass-input" required placeholder="••••••••">
-                            </div>
-                            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Portal
-                                Login</button>
-                        </form>
-                        <div class="toggle-auth-type">
-                            New here? <a href="#" onclick="toggleDocAuth('reg')">Join a Hospital</a>
-                        </div>
+                <!-- 2A: Doctor Login Form -->
+                <div id="docLoginBox">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Doctor Portal</h2>
+                        <button class="mode-switch-btn" onclick="setDoctorMode('register')">New Doctor? Join Hospital &rarr;</button>
                     </div>
 
-                    <div id="docStep1" class="hidden">
-                        <div class="verification-badge">
-                            <i data-lucide="shield-check" size="18"></i>
-                            Enter Hospital Join Code
-                        </div>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
-                            Ask your hospital administrator for their unique 6-digit <strong>Join Code</strong> to
-                            register.
-                        </p>
+                    <div class="role-hint">
+                        <strong>Clinical Staff Access:</strong> Manage your patient queue, call tokens, and review appointment records.
+                    </div>
+
+                    <!-- Google Option -->
+                    <button class="btn-google" id="docGoogleLoginBtn" onclick="handleGoogleOAuth('doctor', 'login')">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Continue with Google as Doctor
+                    </button>
+
+                    <div class="divider-or">or with doctor email</div>
+
+                    <form onsubmit="handleManualDoctorLogin(event)">
                         <div class="input-group">
-                            <label>Hospital Join Code</label>
-                            <input type="text" id="hJoinCode" class="glass-input" placeholder="HOSP-XXXXXX"
-                                style="text-transform: uppercase;">
+                            <label>Doctor Email</label>
+                            <input type="email" id="dlEmail" placeholder="doctor@hospital.com" required>
                         </div>
-                        <button class="btn-primary" style="width: 100%; padding: 14px;"
-                            onclick="verifyJoinCode()">Verify Code & Join</button>
-                        <div class="toggle-auth-type">
-                            Already have an account? <a href="#" onclick="toggleDocAuth('login')">Sign In</a>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="dlPassword" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
                         </div>
-                    </div>
+                        <button type="submit" class="btn-submit" id="dlSubmitBtn">Doctor Portal Sign In</button>
+                    </form>
 
-                    <div id="docStep2" class="hidden">
-                        <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Create Account</h2>
-                        <form onsubmit="handleDocReg(event)">
-                            <div class="input-group">
-                                <label>Your Name</label>
-                                <input type="text" id="drName" class="glass-input" required placeholder="Dr. John Doe">
-                            </div>
-                            <div class="input-group">
-                                <label>Professional Email</label>
-                                <input type="email" id="drEmail" class="glass-input" required placeholder="doctor@hospital.com">
-                            </div>
-                            <div class="input-group">
-                                <label>Portal Password</label>
-                                <input type="password" id="drPass" class="glass-input" required placeholder="••••••••">
-                            </div>
-                            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">Finalize
-                                Doctor Portal</button>
-                        </form>
+                    <div class="auth-status" id="dlStatus">
+                        <div class="spinner"></div>
+                        <span id="dlStatusText"></span>
                     </div>
                 </div>
+
+                <!-- 2B: Doctor Registration / Join Form -->
+                <div id="docRegisterBox" class="hidden">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Create Doctor Account</h2>
+                        <button class="mode-switch-btn" onclick="setDoctorMode('login')">&larr; Already Registered? Sign In</button>
+                    </div>
+
+                    <div class="role-hint">
+                        <strong>Doctor Registration:</strong> Register with your professional email. On the next step, you will link your hospital join code and credentials.
+                    </div>
+
+                    <button class="btn-google" id="docGoogleRegBtn" onclick="handleGoogleOAuth('doctor', 'register')">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Join Hospital with Google
+                    </button>
+
+                    <div class="divider-or">or enter credentials manually</div>
+
+                    <form onsubmit="handleManualDoctorRegister(event)">
+                        <div class="input-group">
+                            <label>Full Professional Name *</label>
+                            <input type="text" id="drName" placeholder="Dr. John Doe" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Professional Email *</label>
+                            <input type="email" id="drEmail" placeholder="doctor@hospital.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password *</label>
+                            <input type="password" id="drPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                        </div>
+                        <button type="submit" class="btn-submit" id="drSubmitBtn">Create Doctor Account & Next &rarr;</button>
+                    </form>
+
+                    <div class="auth-status" id="drStatus">
+                        <div class="spinner"></div>
+                        <span id="drStatusText"></span>
+                    </div>
+                </div>
+
             </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+                 3. PATIENT SECTION (Login & Signup)
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div id="patientSection" class="form-section">
+
+                <!-- 3A: Patient Login Form -->
+                <div id="patientLoginBox">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Patient Sign In</h2>
+                        <button class="mode-switch-btn" onclick="setPatientMode('register')">New Patient? Sign Up &rarr;</button>
+                    </div>
+
+                    <div class="role-hint">
+                        <strong>Patient Portal:</strong> Sign in to book consultation tokens, track your queue status in real time, and view medical history.
+                    </div>
+
+                    <button class="btn-google" id="patientGoogleLoginBtn" onclick="handleGoogleOAuth('patient', 'login')">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+
+                    <div class="divider-or">or with email</div>
+
+                    <form onsubmit="handleManualPatientLogin(event)">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="plEmail" placeholder="patient@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="plPassword" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+                        </div>
+                        <button type="submit" class="btn-submit" id="plSubmitBtn">Sign In to Patient Portal</button>
+                    </form>
+
+                    <div class="auth-status" id="plStatus">
+                        <div class="spinner"></div>
+                        <span id="plStatusText"></span>
+                    </div>
+                </div>
+
+                <!-- 3B: Patient Signup Form -->
+                <div id="patientRegisterBox" class="hidden">
+                    <div class="mode-toggle-bar">
+                        <h2 class="mode-title">Create Patient Account</h2>
+                        <button class="mode-switch-btn" onclick="setPatientMode('login')">&larr; Already Registered? Sign In</button>
+                    </div>
+
+                    <div class="role-hint">
+                        <strong>Digital Queue Registration:</strong> Receive instant token alerts and doctor call updates.
+                    </div>
+
+                    <button class="btn-google" id="patientGoogleRegBtn" onclick="handleGoogleOAuth('patient', 'register')">
+                        <svg viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.1 0 5.8 1.1 7.9 2.9l5.9-5.9C34.5 3.5 29.6 1.5 24 1.5 14.9 1.5 7.1 7 3.4 14.8l6.9 5.4C12 14.1 17.5 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.4 36.8 46.5 30.9 46.5 24z"/>
+                            <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-6.9-5.4A22.5 22.5 0 0 0 1.5 24c0 3.6.9 7 2.4 10l6.4-5.3z"/>
+                            <path fill="#34A853" d="M24 46.5c5.5 0 10.1-1.8 13.5-4.9l-7.4-5.7c-1.8 1.2-4.2 2-6.1 2-6.5 0-12-4.6-14-10.9l-6.4 5.3C7.1 41 14.9 46.5 24 46.5z"/>
+                        </svg>
+                        Sign Up with Google
+                    </button>
+
+                    <div class="divider-or">or with details</div>
+
+                    <form onsubmit="handleManualPatientRegister(event)">
+                        <div class="input-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="prName" placeholder="e.g. Ramesh Patel" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Mobile Number (for SMS & WhatsApp)</label>
+                            <input type="tel" id="prPhone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="prEmail" placeholder="patient@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password *</label>
+                            <input type="password" id="prPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                        </div>
+                        <button type="submit" class="btn-submit" id="prSubmitBtn">Create Patient Account</button>
+                    </form>
+
+                    <div class="auth-status" id="prStatus">
+                        <div class="spinner"></div>
+                        <span id="prStatusText"></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+                 4. POST-LOGIN: HOSPITAL ONBOARDING (For new Google Admins)
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div id="hospOnboardModal" class="form-section">
+                <div class="verification-badge">
+                    <i data-lucide="building-2" size="18"></i>
+                    <span>Set Up Your Hospital</span>
+                </div>
+                <h2 style="font-size: 1.45rem; margin-bottom: 6px;">Hospital Profile Details</h2>
+                <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 20px;">
+                    Signed in as <strong id="adminAuthedEmailText" style="color: #ffffff;">admin@hospital.com</strong>.<br>
+                    Enter your facility details to activate your administrative portal.
+                </p>
+
+                <div class="input-group">
+                    <label>Hospital / Clinic Name *</label>
+                    <input type="text" id="setupHospName" placeholder="e.g. Apollo Healthcare Center" required>
+                </div>
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label>City / Location *</label>
+                        <input type="text" id="setupHospCity" placeholder="e.g. Bangalore" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Contact Phone</label>
+                        <input type="tel" id="setupHospPhone" placeholder="+91 98765 43210">
+                    </div>
+                </div>
+
+                <button class="btn-submit" onclick="submitGoogleHospitalSetup()">Activate Hospital & Open Dashboard &rarr;</button>
+
+                <div class="auth-status" id="setupStatus">
+                    <div class="spinner"></div>
+                    <span id="setupStatusText"></span>
+                </div>
+
+                <div style="margin-top: 16px; text-align: center;">
+                    <button onclick="handleSignOutAndReset()" style="background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer;">
+                        &larr; Switch Account
+                    </button>
+                </div>
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+                 5. POST-LOGIN: DOCTOR JOIN CODE (For new Google Doctors)
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div id="docJoinModal" class="form-section">
+                <div class="verification-badge">
+                    <i data-lucide="shield-check" size="18"></i>
+                    <span>Connect to Hospital</span>
+                </div>
+                <h2 style="font-size: 1.45rem; margin-bottom: 6px;">Enter Hospital Join Code</h2>
+                <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 20px;">
+                    Signed in as <strong id="docAuthedEmailText" style="color: #ffffff;">doctor@hospital.com</strong>.<br>
+                    Please enter the unique 6-digit Join Code provided by your hospital administrator.
+                </p>
+
+                <div class="input-group">
+                    <label>Hospital Join Code *</label>
+                    <input type="text" id="setupDocJoinCode" placeholder="HOSP-XXXXXX"
+                        style="text-transform: uppercase; font-weight: 700; letter-spacing: 0.1em; text-align: center; font-size: 1.1rem;" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Medical Certificate / Degree (Image or PDF) *</label>
+                    <input type="file" id="googleDocCertificate" accept="image/*,.pdf" style="padding: 10px 14px; cursor: pointer;">
+                    <p style="font-size: 0.72rem; color: #64748b; margin-top: 6px;">Upload your MBBS/MD certificate. Admin will verify before approving your registration.</p>
+                </div>
+
+                <button class="btn-submit" onclick="submitGoogleDoctorJoin()">Submit Application &rarr;</button>
+
+                <div class="auth-status" id="docJoinStatus">
+                    <div class="spinner"></div>
+                    <span id="docJoinStatusText"></span>
+                </div>
+
+                <div style="margin-top: 16px; text-align: center;">
+                    <button onclick="handleSignOutAndReset()" style="background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer;">
+                        &larr; Switch Account
+                    </button>
+                </div>
+            </div>
+
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="js/services/supabase.js"></script>
     <script src="js/core/translations.js"></script>
     <script>
         lucide.createIcons();
 
-        const params = new URLSearchParams(window.location.search);
-        const role = params.get('role');
-        if (role === 'admin') {
-            document.getElementById('authTabs').classList.add('hidden');
-            switchRole('hospital');
-        } else if (role === 'doctor') {
-            document.getElementById('authTabs').classList.add('hidden');
-            switchRole('doctor');
+        let _authSessionHandled = false;
+        let _activeAuthUser = null;
+
+        /* â”€â”€ URL Parameter Parsing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramRole = urlParams.get('role');
+        const paramMode = urlParams.get('mode');
+
+        // Initialize view based on URL params
+        if (paramRole === 'doctor') {
+            setRole('doctor');
+            if (paramMode === 'register') setDoctorMode('register');
+        } else if (paramRole === 'patient' || paramRole === 'user') {
+            setRole('patient');
+            if (paramMode === 'register') setPatientMode('register');
+        } else {
+            setRole('hospital');
+            if (paramMode === 'register') setHospitalMode('register');
         }
 
-        function switchRole(role) {
+        /* â”€â”€ Tab & Mode Switching Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        function setRole(role) {
             document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+            document.getElementById('authTabs').classList.remove('hidden');
+
             if (role === 'hospital') {
                 document.getElementById('tabHosp').classList.add('active');
                 document.getElementById('hospitalSection').classList.add('active');
-            } else {
+            } else if (role === 'doctor') {
                 document.getElementById('tabDoc').classList.add('active');
                 document.getElementById('doctorSection').classList.add('active');
-            }
-        }
-
-        function toggleHospAuth(type) {
-            if (type === 'reg') {
-                document.getElementById('hospLogin').classList.add('hidden');
-                document.getElementById('hospReg').classList.remove('hidden');
             } else {
-                document.getElementById('hospReg').classList.add('hidden');
-                document.getElementById('hospLogin').classList.remove('hidden');
+                document.getElementById('tabPatient').classList.add('active');
+                document.getElementById('patientSection').classList.add('active');
             }
         }
 
-        function toggleDocAuth(type) {
-            if (type === 'reg') {
-                document.getElementById('docLogin').classList.add('hidden');
-                document.getElementById('docStep1').classList.remove('hidden');
+        function setHospitalMode(mode) {
+            if (mode === 'register') {
+                document.getElementById('hospLoginBox').classList.add('hidden');
+                document.getElementById('hospRegisterBox').classList.remove('hidden');
             } else {
-                document.getElementById('docStep1').classList.add('hidden');
-                document.getElementById('docStep2').classList.add('hidden');
-                document.getElementById('docLogin').classList.remove('hidden');
+                document.getElementById('hospRegisterBox').classList.add('hidden');
+                document.getElementById('hospLoginBox').classList.remove('hidden');
             }
         }
 
-        // --- HOSPITAL AUTH ---
-
-        async function handleHospLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('hlEmail').value;
-            const pass = document.getElementById('hlPass').value;
-            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password: pass });
-            if (error) return alert(error.message);
-
-            // Verify they have a hospital record
-            const { data: hosp } = await window.supabaseClient
-                .from('hospitals')
-                .select('id')
-                .eq('admin_id', data.user.id)
-                .single();
-
-            if (!hosp) {
-                await window.supabaseClient.auth.signOut();
-                return alert("Account found, but no Hospital Registration exists. Please use the 'Sign Up' tab to register your hospital first.");
+        function setDoctorMode(mode) {
+            if (mode === 'register') {
+                document.getElementById('docLoginBox').classList.add('hidden');
+                document.getElementById('docRegisterBox').classList.remove('hidden');
+            } else {
+                document.getElementById('docRegisterBox').classList.add('hidden');
+                document.getElementById('docLoginBox').classList.remove('hidden');
             }
-
-            window.location.href = 'dashboards/admin.html';
         }
 
-        async function handleHospReg(e) {
-            e.preventDefault();
-            const name = document.getElementById('hrName').value;
-            const email = document.getElementById('hrEmail').value;
-            const pass = document.getElementById('hrPass').value;
-            const confirm = document.getElementById('hrConfirm').value;
+        function setPatientMode(mode) {
+            if (mode === 'register') {
+                document.getElementById('patientLoginBox').classList.add('hidden');
+                document.getElementById('patientRegisterBox').classList.remove('hidden');
+            } else {
+                document.getElementById('patientRegisterBox').classList.add('hidden');
+                document.getElementById('patientLoginBox').classList.remove('hidden');
+            }
+        }
 
-            if (pass !== confirm) return alert("Passwords do not match.");
+        function showCustomSection(id) {
+            document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+            document.getElementById('authTabs').classList.add('hidden');
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.add('active');
+                lucide.createIcons();
+            }
+        }
 
-            const { data, error } = await window.supabaseClient.auth.signUp({ email, password: pass });
-            if (error) return alert(error.message);
+        /* â”€â”€ Feedback Banner Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        function setStatus(statusElId, textElId, type, message) {
+            const el = document.getElementById(statusElId);
+            const textEl = document.getElementById(textElId);
+            if (!el || !textEl) return;
+            el.className = 'auth-status ' + type;
+            textEl.textContent = message;
+        }
 
-            if (data.user) {
-                // Insert into HOSPITALS table per schema
-                const { error: insertError } = await window.supabaseClient.from('hospitals').insert({
-                    name: name,
-                    hospital_email: email,
-                    admin_id: data.user.id,
-                    onboarding_complete: false
-                });
+        function showPageLoader(msg) {
+            const loader = document.getElementById('fullPageLoader');
+            if (loader) {
+                document.getElementById('loaderMsg').textContent = msg || 'Signing you inâ€¦';
+                loader.style.display = 'flex';
+            }
+        }
 
-                if (insertError) {
-                    return alert("Auth successful, but hospital record creation failed: " + insertError.message);
+        function hidePageLoader() {
+            const loader = document.getElementById('fullPageLoader');
+            if (loader) loader.style.display = 'none';
+        }
+
+        function generateJoinCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = 'HOSP-';
+            for (let i = 0; i < 6; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           GOOGLE OAUTH TRIGGER
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        async function handleGoogleOAuth(role, mode) {
+            showPageLoader('Opening Google Authenticationâ€¦');
+
+            // Store intended role & mode in localStorage to survive the redirect
+            localStorage.setItem('mediq_oauth_role', role);
+            localStorage.setItem('mediq_oauth_mode', mode);
+            sessionStorage.setItem('mediq_oauth_role', role);
+
+            // Clean, dynamic callback URL matching Supabase's exact redirect list
+            const redirectUrl = window.getRedirectUrl ? window.getRedirectUrl('/auth.html') : `${window.location.origin}/auth.html`;
+
+            const { error } = await window.supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: redirectUrl
+                }
+            });
+
+            if (error) {
+                hidePageLoader();
+                alert('Google Sign-In failed: ' + error.message);
+            }
+        }
+
+        function handleGoogleHospitalRegistration() {
+            // If user filled in hospital name before clicking Google, save it
+            const hospName = document.getElementById('hrName').value.trim();
+            const city = document.getElementById('hrCity').value.trim();
+            const phone = document.getElementById('hrPhone').value.trim();
+
+            if (hospName) {
+                localStorage.setItem('mediq_pending_hosp_setup', JSON.stringify({ name: hospName, city, phone }));
+            }
+            handleGoogleOAuth('hospital', 'register');
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           SESSION ROUTER & OAUTH CALLBACK HANDLER
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        async function processUserSession(session) {
+            if (_authSessionHandled || !session || !session.user) return;
+            _authSessionHandled = true;
+
+            const user = session.user;
+            _activeAuthUser = user;
+            const userEmail = user.email || '';
+            const userName = user.user_metadata?.full_name || user.user_metadata?.name || userEmail.split('@')[0];
+
+            // Read role & mode from storage (fallback to query params)
+            const role = localStorage.getItem('mediq_oauth_role') || sessionStorage.getItem('mediq_oauth_role') || urlParams.get('role');
+            const mode = localStorage.getItem('mediq_oauth_mode') || urlParams.get('mode') || 'login';
+
+            /* â”€â”€ ROUTE A: HOSPITAL ADMIN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+            if (role === 'hospital' || role === 'admin') {
+                showPageLoader('Checking hospital registrationâ€¦');
+
+                const { data: hosp } = await window.supabaseClient
+                    .from('hospitals')
+                    .select('id, name, join_code, admin_id')
+                    .or(`admin_id.eq.${user.id},hospital_email.eq.${userEmail}`)
+                    .maybeSingle();
+
+                if (hosp) {
+                    // Update admin_id if needed
+                    if (!hosp.admin_id) {
+                        await window.supabaseClient.from('hospitals').update({ admin_id: user.id }).eq('id', hosp.id);
+                    }
+                    showPageLoader(`Welcome to ${hosp.name || 'Hospital Dashboard'}! Redirectingâ€¦`);
+                    cleanAuthStorage();
+                    setTimeout(() => window.location.replace('dashboards/admin.html'), 500);
+                    return;
                 }
 
-                alert("Hospital registered! If you haven't received a confirmation email, check your spam. Redirecting to setup portal...");
-                window.location.href = 'dashboards/admin.html';
+                // Check for pending hospital registration data
+                const pendingHosp = JSON.parse(localStorage.getItem('mediq_pending_hosp_setup') || 'null');
+                if (pendingHosp && pendingHosp.name) {
+                    showPageLoader('Activating your hospital facilityâ€¦');
+                    const joinCode = generateJoinCode();
+                    const { error: insErr } = await window.supabaseClient.from('hospitals').insert({
+                        name: pendingHosp.name,
+                        city: pendingHosp.city || null,
+                        phone: pendingHosp.phone || null,
+                        hospital_email: userEmail,
+                        admin_id: user.id,
+                        join_code: joinCode,
+                        onboarding_complete: false
+                    });
+
+                    if (!insErr) {
+                        cleanAuthStorage();
+                        setTimeout(() => window.location.replace('dashboards/admin.html'), 600);
+                        return;
+                    }
+                }
+
+                // If no hospital exists yet, show the friendly onboarding form
+                hidePageLoader();
+                document.getElementById('adminAuthedEmailText').textContent = userEmail;
+                showCustomSection('hospOnboardModal');
+                return;
+            }
+
+            /* ── ROUTE B: DOCTOR ─────────────────────────────── */
+            if (role === 'doctor') {
+                showPageLoader('Checking doctor profile…');
+
+                const { data: profile } = await window.supabaseClient
+                    .from('profiles')
+                    .select('id, onboarding_complete, hospital_id, status, rejection_reason')
+                    .or(`id.eq.${user.id},email.eq.${userEmail}`)
+                    .maybeSingle();
+
+                if (profile) {
+                    cleanAuthStorage();
+                    if (profile.status === 'pending' && profile.hospital_id) {
+                        hidePageLoader();
+                        alert('⏳ Application Pending: Your registration is awaiting review and approval by the hospital administrator. You will be able to access your dashboard once approved.');
+                        await window.supabaseClient.auth.signOut();
+                        window.location.replace('auth.html?role=doctor');
+                        return;
+                    }
+                    if (profile.status === 'rejected' && profile.hospital_id) {
+                        hidePageLoader();
+                        alert('❌ Application Rejected: Your registration request was rejected by the hospital admin.\n\nReason: ' + (profile.rejection_reason || 'Not specified') + '\n\nPlease contact your hospital administrator or register again.');
+                        await window.supabaseClient.auth.signOut();
+                        window.location.replace('auth.html?role=doctor');
+                        return;
+                    }
+
+                    if (profile.status === 'approved') {
+                        showPageLoader('Welcome, Doctor! Opening dashboard…');
+                        setTimeout(() => window.location.replace('dashboards/doctor.html'), 500);
+                    } else {
+                        showPageLoader('Completing doctor profile setup…');
+                        setTimeout(() => window.location.replace('doctor-profile-setup.html'), 500);
+                    }
+                    return;
+                }
+
+                // If doctor profile does not exist yet, prompt Join Code & Certificate
+                hidePageLoader();
+                document.getElementById('docAuthedEmailText').textContent = userEmail;
+                showCustomSection('docJoinModal');
+                return;
+            }
+
+            /* â”€â”€ ROUTE C: PATIENT / GENERAL USER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+            if (role === 'patient' || role === 'user') {
+                showPageLoader('Signed in as Patient. Opening your dashboard…');
+                cleanAuthStorage();
+                setTimeout(() => window.location.replace('dashboards/user.html'), 500);
+                return;
+            }
+
+            /* ── ROUTE D: AUTO-DETECT (Returning session) ─────── */
+            showPageLoader('Detecting profile…');
+            const [{ data: hosp }, { data: profile }] = await Promise.all([
+                window.supabaseClient.from('hospitals').select('id').or(`admin_id.eq.${user.id},hospital_email.eq.${userEmail}`).maybeSingle(),
+                window.supabaseClient.from('profiles').select('id, onboarding_complete, status, rejection_reason, hospital_id').or(`id.eq.${user.id},email.eq.${userEmail}`).maybeSingle()
+            ]);
+
+            cleanAuthStorage();
+            if (hosp) {
+                window.location.replace('dashboards/admin.html');
+            } else if (profile) {
+                if (profile.hospital_id && profile.status === 'pending') {
+                    hidePageLoader();
+                    alert('⏳ Your doctor account is pending verification by the hospital administrator.');
+                    await window.supabaseClient.auth.signOut();
+                    window.location.replace('auth.html?role=doctor');
+                    return;
+                }
+                if (profile.hospital_id && profile.status === 'rejected') {
+                    hidePageLoader();
+                    alert('❌ Your doctor application was rejected: ' + (profile.rejection_reason || 'Please contact administrator.'));
+                    await window.supabaseClient.auth.signOut();
+                    window.location.replace('auth.html?role=doctor');
+                    return;
+                }
+                if (profile.status === 'approved') {
+                    window.location.replace('dashboards/doctor.html');
+                } else {
+                    window.location.replace('doctor-profile-setup.html');
+                }
+            } else {
+                window.location.replace('dashboards/user.html');
             }
         }
 
-        // --- DOCTOR AUTH ---
-
-        async function handleDocLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('dlEmail').value;
-            const pass = document.getElementById('dlPass').value;
-            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password: pass });
-            if (error) return alert(error.message);
-
-            // Verify they have a profile record
-            const { data: profile } = await window.supabaseClient
-                .from('profiles')
-                .select('id')
-                .eq('id', data.user.id)
-                .single();
-
-            if (!profile) {
-                await window.supabaseClient.auth.signOut();
-                return alert("No doctor profile found for this account.");
-            }
-
-            window.location.href = 'dashboards/doctor.html';
+        function cleanAuthStorage() {
+            localStorage.removeItem('mediq_oauth_role');
+            localStorage.removeItem('mediq_oauth_mode');
+            localStorage.removeItem('mediq_pending_hosp_setup');
+            sessionStorage.removeItem('mediq_oauth_role');
         }
 
-        let verifiedHospitalId = null;
-        async function verifyJoinCode() {
-            const code = document.getElementById('hJoinCode').value.trim().toUpperCase();
-            if (!code) return alert("Please enter a join code.");
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           POST-LOGIN ONBOARDING SUBMITTERS
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        async function submitGoogleHospitalSetup() {
+            if (!_activeAuthUser) return alert('Session expired. Please sign in again.');
 
-            // Get the hospital ID linked to this code
-            const { data: hosp, error } = await window.supabaseClient
+            const name = document.getElementById('setupHospName').value.trim();
+            const city = document.getElementById('setupHospCity').value.trim();
+            const phone = document.getElementById('setupHospPhone').value.trim();
+
+            if (!name) return alert('Please enter your Hospital or Clinic Name.');
+
+            setStatus('setupStatus', 'setupStatusText', 'info', 'Creating hospital profileâ€¦');
+
+            const joinCode = generateJoinCode();
+            const { error } = await window.supabaseClient.from('hospitals').insert({
+                name: name,
+                city: city || null,
+                phone: phone || null,
+                hospital_email: _activeAuthUser.email,
+                admin_id: _activeAuthUser.id,
+                join_code: joinCode,
+                onboarding_complete: false
+            });
+
+            if (error) {
+                setStatus('setupStatus', 'setupStatusText', 'error', 'Error creating hospital: ' + error.message);
+                return;
+            }
+
+            setStatus('setupStatus', 'setupStatusText', 'success', 'Hospital registered! Opening Admin Dashboardâ€¦');
+            cleanAuthStorage();
+            setTimeout(() => window.location.replace('dashboards/admin.html'), 600);
+        }
+
+        async function submitGoogleDoctorJoin() {
+            if (!_activeAuthUser) return alert('Session expired. Please sign in again.');
+
+            const code = document.getElementById('setupDocJoinCode').value.trim().toUpperCase();
+            if (!code) return alert('Please enter the Hospital Join Code (e.g. HOSP-XXXXXX).');
+
+            const certFile = document.getElementById('googleDocCertificate')?.files[0];
+            if (!certFile) return alert('Please upload your medical certificate or degree.');
+
+            setStatus('docJoinStatus', 'docJoinStatusText', 'info', 'Verifying hospital code...');
+
+            const { data: hosp, error: hErr } = await window.supabaseClient
                 .from('hospitals')
                 .select('id, name')
                 .eq('join_code', code)
-                .single();
+                .maybeSingle();
 
-            if (error || !hosp) {
-                return alert("Invalid Join Code. Please check with your hospital admin.");
+            if (hErr || !hosp) {
+                setStatus('docJoinStatus', 'docJoinStatusText', 'error', 'Invalid Join Code. Confirm the code with your hospital admin.');
+                return;
             }
 
-            verifiedHospitalId = hosp.id;
-            alert(`Verified! You are joining: ${hosp.name}`);
+            setStatus('docJoinStatus', 'docJoinStatusText', 'info', `Verified! Uploading certificate...`);
 
-            document.getElementById('docStep1').classList.add('hidden');
-            document.getElementById('docStep2').classList.remove('hidden');
+            const certBase64 = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(certFile);
+            });
+
+            setStatus('docJoinStatus', 'docJoinStatusText', 'info', `Connecting to ${hosp.name}...`);
+
+            const userName = _activeAuthUser.user_metadata?.full_name || _activeAuthUser.email.split('@')[0];
+
+            const { error: insErr } = await window.supabaseClient.from('profiles').insert({
+                id: _activeAuthUser.id,
+                name: userName,
+                email: _activeAuthUser.email,
+                hospital_id: hosp.id,
+                specialization: 'General Practitioner',
+                onboarding_complete: false,
+                status: 'pending',
+                certificate_url: certBase64
+            });
+
+            if (insErr) {
+                setStatus('docJoinStatus', 'docJoinStatusText', 'error', 'Error creating doctor profile: ' + insErr.message);
+                return;
+            }
+
+            setStatus('docJoinStatus', 'docJoinStatusText', 'success', 'Application submitted! The hospital admin will review your certificate. You can log in once approved.');
+            cleanAuthStorage();
         }
 
-        async function handleDocReg(e) {
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           MANUAL FORM HANDLERS (Email + Password)
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+        // 1. Manual Hospital Login
+        async function handleManualHospitalLogin(e) {
             e.preventDefault();
-            const name = document.getElementById('drName').value;
-            const email = document.getElementById('drEmail').value;
-            const pass = document.getElementById('drPass').value;
+            const email = document.getElementById('hlEmail').value.trim();
+            const password = document.getElementById('hlPassword').value;
+            const btn = document.getElementById('hlSubmitBtn');
 
-            const { data, error } = await window.supabaseClient.auth.signUp({ email, password: pass });
-            if (error) return alert(error.message);
+            btn.disabled = true;
+            setStatus('hlStatus', 'hlStatusText', 'info', 'Authenticatingâ€¦');
 
-            if (data.user) {
-                // Insert into PROFILES table per schema
-                const { error: insertError } = await window.supabaseClient.from('profiles').insert({
-                    id: data.user.id,
-                    name: name,
-                    email: email,
-                    hospital_id: verifiedHospitalId,
-                    onboarding_complete: false
-                });
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
 
-                if (insertError) {
-                    return alert("Auth successful, but doctor profile creation failed: " + insertError.message);
+            if (error) {
+                btn.disabled = false;
+                setStatus('hlStatus', 'hlStatusText', 'error', error.message);
+                return;
+            }
+
+            // Verify hospital record
+            const { data: hosp } = await window.supabaseClient
+                .from('hospitals')
+                .select('id')
+                .or(`admin_id.eq.${data.user.id},hospital_email.eq.${email}`)
+                .maybeSingle();
+
+            if (!hosp) {
+                btn.disabled = false;
+                setStatus('hlStatus', 'hlStatusText', 'error', 'No hospital record found for this admin account. Please register your hospital.');
+                return;
+            }
+
+            setStatus('hlStatus', 'hlStatusText', 'success', 'Sign-in verified! Opening dashboardâ€¦');
+            setTimeout(() => window.location.replace('dashboards/admin.html'), 500);
+        }
+
+        // 2. Manual Hospital Registration
+        async function handleManualHospitalRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('hrName').value.trim();
+            const city = document.getElementById('hrCity').value.trim();
+            const phone = document.getElementById('hrPhone').value.trim();
+            const adminName = document.getElementById('hrAdminName').value.trim();
+            const email = document.getElementById('hrEmail').value.trim();
+            const password = document.getElementById('hrPassword').value;
+            const btn = document.getElementById('hrSubmitBtn');
+
+            if (!name) { alert('Hospital name is required.'); return; }
+            if (password.length < 6) { alert('Password must be at least 6 characters long.'); return; }
+
+            btn.disabled = true;
+            setStatus('hrStatus', 'hrStatusText', 'info', 'Creating hospital administrator accountâ€¦');
+
+            const { data, error } = await window.supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: adminName || name + ' Admin', role: 'hospital' }
                 }
+            });
 
-                alert("Doctor portal active! Check your email for confirmation if required. Redirecting...");
-                window.location.href = 'dashboards/doctor.html';
+            if (error) {
+                btn.disabled = false;
+                setStatus('hrStatus', 'hrStatusText', 'error', error.message);
+                return;
+            }
+
+            const userId = data.user?.id || data.session?.user?.id;
+            if (!userId) {
+                btn.disabled = false;
+                // Supabase email confirmation may be enabled - check
+                if (data.user && !data.session) {
+                    setStatus('hrStatus', 'hrStatusText', 'info', 'ðŸ“§ Check your email and click the confirmation link, then come back to login.');
+                    return;
+                }
+                setStatus('hrStatus', 'hrStatusText', 'error', 'Could not create account. Try again.');
+                return;
+            }
+
+            // Insert hospital via REST directly (bypasses RLS issues with unconfirmed emails)
+            const joinCode = generateJoinCode();
+            const { error: hErr } = await window.supabaseClient.from('hospitals').insert({
+                name: name,
+                city: city || null,
+                phone: phone || null,
+                hospital_email: email,
+                admin_id: userId,
+                join_code: joinCode,
+                onboarding_complete: false
+            });
+
+            if (hErr) {
+                btn.disabled = false;
+                // If insert failed, try signing in first then re-inserting
+                setStatus('hrStatus', 'hrStatusText', 'info', 'Finalizing setupâ€¦');
+                const { data: loginData, error: loginErr } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+                if (!loginErr && loginData.user) {
+                    const { error: hErr2 } = await window.supabaseClient.from('hospitals').insert({
+                        name: name, city: city || null, phone: phone || null,
+                        hospital_email: email, admin_id: loginData.user.id,
+                        join_code: joinCode, onboarding_complete: false
+                    });
+                    if (hErr2) {
+                        btn.disabled = false;
+                        setStatus('hrStatus', 'hrStatusText', 'error', 'Hospital setup failed: ' + hErr2.message);
+                        return;
+                    }
+                } else {
+                    btn.disabled = false;
+                    setStatus('hrStatus', 'hrStatusText', 'error', 'Setup failed: ' + hErr.message);
+                    return;
+                }
+            }
+
+            setStatus('hrStatus', 'hrStatusText', 'success', `Hospital registered! Join Code: ${joinCode}. Opening dashboardâ€¦`);
+            setTimeout(() => window.location.replace('dashboards/admin.html'), 1200);
+        }
+
+        // 3. Manual Doctor Login
+        async function handleManualDoctorLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('dlEmail').value.trim();
+            const password = document.getElementById('dlPassword').value;
+            const btn = document.getElementById('dlSubmitBtn');
+
+            btn.disabled = true;
+            setStatus('dlStatus', 'dlStatusText', 'info', 'Signing inâ€¦');
+
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                btn.disabled = false;
+                setStatus('dlStatus', 'dlStatusText', 'error', error.message);
+                return;
+            }
+
+            // Check doctor profile + status
+            const { data: profile } = await window.supabaseClient
+                .from('profiles')
+                .select('id, onboarding_complete, status, rejection_reason, hospital_id')
+                .eq('id', data.user.id)
+                .maybeSingle();
+
+            if (!profile) {
+                btn.disabled = false;
+                setStatus('dlStatus', 'dlStatusText', 'error', 'No doctor profile found for this account.');
+                return;
+            }
+
+            // Check approval status
+            if (profile.status === 'pending' && profile.hospital_id) {
+                await window.supabaseClient.auth.signOut();
+                btn.disabled = false;
+                setStatus('dlStatus', 'dlStatusText', 'info', '⏳ Your registration is pending approval from the hospital admin. You will be able to sign in once approved.');
+                return;
+            }
+            if (profile.status === 'rejected') {
+                await window.supabaseClient.auth.signOut();
+                btn.disabled = false;
+                setStatus('dlStatus', 'dlStatusText', 'error', `❌ Your registration was rejected. Reason: ${profile.rejection_reason || 'Contact your hospital admin.'}`);
+                return;
+            }
+
+            if (profile.status === 'approved') {
+                setStatus('dlStatus', 'dlStatusText', 'success', 'Verified! Opening portal…');
+                setTimeout(() => window.location.replace('dashboards/doctor.html'), 500);
+            } else {
+                setStatus('dlStatus', 'dlStatusText', 'success', 'Please complete your hospital join code & certificate setup…');
+                setTimeout(() => window.location.replace('doctor-profile-setup.html'), 500);
             }
         }
+
+        // 4. Manual Doctor Registration
+        async function handleManualDoctorRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('drName').value.trim();
+            const email = document.getElementById('drEmail').value.trim();
+            const password = document.getElementById('drPassword').value;
+            const btn = document.getElementById('drSubmitBtn');
+
+            if (!name) { alert('Professional name is required.'); return; }
+            if (password.length < 6) { alert('Password must be at least 6 characters.'); return; }
+
+            btn.disabled = true;
+            setStatus('drStatus', 'drStatusText', 'info', 'Creating doctor account…');
+
+            const { data, error } = await window.supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: name, role: 'doctor' }
+                }
+            });
+
+            if (error) {
+                btn.disabled = false;
+                setStatus('drStatus', 'drStatusText', 'error', error.message);
+                return;
+            }
+
+            const userId = data.user?.id;
+            if (!userId) {
+                btn.disabled = false;
+                setStatus('drStatus', 'drStatusText', 'error', 'Could not create account. Please try again.');
+                return;
+            }
+
+            setStatus('drStatus', 'drStatusText', 'info', 'Signing in…');
+
+            // Sign in to establish authenticated session
+            const { data: loginData } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+            const activeUserId = loginData?.user?.id || userId;
+
+            // Upsert a baseline profile record (guaranteed standard columns only)
+            setStatus('drStatus', 'drStatusText', 'info', 'Setting up profile…');
+            await window.supabaseClient.from('profiles').upsert({
+                id: activeUserId,
+                name: name,
+                email: email,
+                onboarding_complete: false
+            });
+
+            setStatus('drStatus', 'drStatusText', 'success', 'Account created! Redirecting to setup…');
+            setTimeout(() => window.location.replace('doctor-profile-setup.html'), 500);
+        }
+
+        // 5. Manual Patient Login
+        async function handleManualPatientLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('plEmail').value.trim();
+            const password = document.getElementById('plPassword').value;
+            const btn = document.getElementById('plSubmitBtn');
+
+            btn.disabled = true;
+            setStatus('plStatus', 'plStatusText', 'info', 'Signing inâ€¦');
+
+            const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                btn.disabled = false;
+                setStatus('plStatus', 'plStatusText', 'error', error.message);
+                return;
+            }
+
+            setStatus('plStatus', 'plStatusText', 'success', 'Sign in successful! Opening your dashboard…');
+            setTimeout(() => window.location.replace('dashboards/user.html'), 500);
+        }
+
+        // 6. Manual Patient Registration
+        async function handleManualPatientRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('prName').value.trim();
+            const phone = document.getElementById('prPhone').value.trim();
+            const email = document.getElementById('prEmail').value.trim();
+            const password = document.getElementById('prPassword').value;
+            const btn = document.getElementById('prSubmitBtn');
+
+            if (!name) { alert('Full name is required.'); return; }
+            if (password.length < 6) { alert('Password must be at least 6 characters.'); return; }
+
+            btn.disabled = true;
+            setStatus('prStatus', 'prStatusText', 'info', 'Creating patient account…');
+
+            const { data, error } = await window.supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: name, phone: phone, role: 'patient' }
+                }
+            });
+
+            if (error) {
+                btn.disabled = false;
+                setStatus('prStatus', 'prStatusText', 'error', error.message);
+                return;
+            }
+
+            setStatus('prStatus', 'prStatusText', 'info', 'Logging you in…');
+
+            // Establish authenticated session immediately
+            const { error: loginErr } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+            if (loginErr) {
+                // Email confirmation might be required
+                btn.disabled = false;
+                setStatus('prStatus', 'prStatusText', 'info', 'Account created! Please check your email for confirmation or sign in above.');
+                return;
+            }
+
+            // Record in public database patients table
+            try {
+                const authedUser = (await window.supabaseClient.auth.getUser())?.data?.user || data?.user;
+                if (authedUser) {
+                    await window.supabaseClient.from('patients').upsert({
+                        id: authedUser.id,
+                        name: name,
+                        email: email,
+                        phone: phone || null,
+                        updated_at: new Date().toISOString()
+                    });
+                }
+            } catch (dbErr) {
+                console.warn('Patients table upsert skipped:', dbErr);
+            }
+
+            setStatus('prStatus', 'prStatusText', 'success', 'Account created! Opening your dashboard…');
+            setTimeout(() => window.location.replace('dashboards/user.html'), 600);
+        }
+
+        async function handleSignOutAndReset() {
+            cleanAuthStorage();
+            await window.supabaseClient.auth.signOut();
+            window.location.replace('auth.html');
+        }
+
+        /* ══════════════════════════════════════════════════════
+           PAGE LOAD & OAUTH DETECTION
+        ══════════════════════════════════════════════════════ */
+        (async () => {
+            const hashStr = window.location.hash ? window.location.hash.substring(1) : '';
+            const searchParams = new URLSearchParams(window.location.search);
+            const hashParams = new URLSearchParams(hashStr);
+
+            const authError = hashParams.get('error_description') || searchParams.get('error_description') || hashParams.get('error') || searchParams.get('error');
+            if (authError) {
+                hidePageLoader();
+                if (authError.includes('Unable to exchange external code')) {
+                    alert('Google Sign-In Notice: Supabase was unable to verify your Google authorization code.\n\nThis happens when Google OAuth credentials (Client Secret / Redirect URI) in your Supabase dashboard need verification.\n\nPlease sign in or register with your email and password below.');
+                } else {
+                    alert('Authentication notice: ' + decodeURIComponent(authError).replace(/\+/g, ' '));
+                }
+                window.history.replaceState(null, '', window.location.pathname);
+                return;
+            }
+
+            const isOAuthReturn = hashStr.includes('access_token=') || window.location.search.includes('code=');
+            if (isOAuthReturn) {
+                showPageLoader('Verifying account details…');
+            }
+
+            // Real-time listener for Auth State change
+            window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                if (event === 'SIGNED_IN' && session) {
+                    _authSessionHandled = false;
+                    await processUserSession(session);
+                } else if (event === 'INITIAL_SESSION' && session && !_authSessionHandled) {
+                    await processUserSession(session);
+                }
+            });
+
+            // 8-second safety fallback: if OAuth hangs, release loader so user can retry
+            if (isOAuthReturn) {
+                setTimeout(() => {
+                    hidePageLoader();
+                }, 8000);
+            }
+
+            // Explicit session check
+            try {
+                const { data: { session }, error } = await window.supabaseClient.auth.getSession();
+                if (error) {
+                    hidePageLoader();
+                    console.error('Session check error:', error);
+                } else if (session) {
+                    await processUserSession(session);
+                }
+            } catch (err) {
+                hidePageLoader();
+                console.error('Auth init error:', err);
+            }
+        })();
     </script>
 </body>
 

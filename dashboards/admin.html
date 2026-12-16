@@ -40,21 +40,33 @@
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-dark);
             color: var(--text-main);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
         }
 
         .dashboard-layout {
-            display: grid;
-            grid-template-columns: 260px 1fr;
+            display: flex;
             min-height: 100vh;
+            width: 100%;
+            position: relative;
         }
 
         /* Sidebar */
         .sidebar {
+            width: 260px;
+            min-width: 260px;
+            flex-shrink: 0;
             background-color: var(--bg-sidebar);
             border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            padding: 24px 20px;
+            padding: 28px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
         }
 
         .brand {
@@ -145,16 +157,21 @@
 
         /* Main Content */
         .main-content {
-            padding: 32px 40px;
-            overflow-y: auto;
-            height: 100vh;
+            flex: 1;
+            width: calc(100% - 260px);
+            min-width: 0;
+            padding: 36px 44px;
         }
 
         .top-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .header-title h1 {
@@ -751,6 +768,103 @@
             border-color: var(--primary);
         }
 
+        .live-pulse-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.14);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .live-pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            animation: adminPulse 1.6s infinite;
+        }
+        @keyframes adminPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+        .activity-feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+        .activity-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(10, 15, 28, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        .admin-toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+        }
+        .admin-toast {
+            background: #0f172a;
+            border: 1px solid rgba(14, 165, 233, 0.45);
+            color: #f8fafc;
+            padding: 13px 16px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 1100px) {
+            .hero-banner,
+            .split-row,
+            .about-split,
+            .modal-content.premium {
+                grid-template-columns: 1fr;
+            }
+            .metrics-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                width: 100%;
+                padding: 20px;
+            }
+            .location-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* Edit Profile Specific Styles */
         .edit-panel {
             background-color: var(--bg-panel);
@@ -1020,7 +1134,8 @@
             <div class="nav-menu">
                 <a href="#" class="nav-item active"><i data-lucide="layout-dashboard"></i> Hospital Profile</a>
                 <a href="#" class="nav-item"><i data-lucide="layout"></i> Overview</a>
-                <a href="#" class="nav-item"><i data-lucide="users"></i> Doctors</a>
+                <a href="#" onclick="showSection(event, 'doctors')" class="nav-item" data-section="doctors"><i data-lucide="users"></i> Doctors</a>
+                <a href="#" onclick="showSection(event, 'feedback')" class="nav-item" data-section="feedback"><i data-lucide="message-square-heart"></i> Patient Reviews</a>
                 <a href="#" class="nav-item"><i data-lucide="layers"></i> Departments</a>
                 <a href="#" class="nav-item"><i data-lucide="stethoscope"></i> Services</a>
                 <a href="#" class="nav-item"><i data-lucide="bed"></i> Facilities</a>
@@ -1028,10 +1143,10 @@
                 <a href="#" class="nav-item"><i data-lucide="image"></i> Gallery</a>
                 <a href="#" class="nav-item"><i data-lucide="map-pin"></i> Location</a>
                 <a href="#" class="nav-item"><i data-lucide="award"></i> Achievements</a>
-                <a href="#" class="nav-item"><i data-lucide="users-round"></i> Patients</a>
+                <a href="#" onclick="showSection(event, 'patients')" class="nav-item" data-section="patients"><i data-lucide="users-round"></i> Patients</a>
                 <a href="#" class="nav-item"><i data-lucide="file-text"></i> Reports</a>
                 <a href="#" class="nav-item"><i data-lucide="settings"></i> Settings</a>
-                <a href="../index.html" class="nav-item" style="color: var(--danger); margin-top: 10px;"><i
+                <a href="#" onclick="handleAdminLogout(event)" class="nav-item" style="color: var(--danger); margin-top: 10px;"><i
                         data-lucide="log-out"></i> Logout</a>
             </div>
 
@@ -1209,6 +1324,47 @@
                     </div>
                 </div>
 
+                <!-- Registered Doctors in Overview -->
+                <!-- Pending Doctor Verification Alert Banner -->
+                <div id="pendingDoctorAlert" class="hidden" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(249, 115, 22, 0.15)); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 16px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: center; color: #f87171; flex-shrink: 0;">
+                            <i data-lucide="alert-triangle" size="24"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 2px 0; color: #fff; font-size: 1rem; font-weight: 700;">Doctor Verification Requests Awaiting Review</h4>
+                            <p style="margin: 0; color: #cbd5e1; font-size: 0.85rem;"><span id="alertPendingCount" style="font-weight: 800; color: #fca5a5;">0</span> doctor(s) submitted their join code & medical certificates for verification.</p>
+                        </div>
+                    </div>
+                    <button onclick="showSection(event, 'doctors'); switchDoctorTab('requests');" style="padding: 10px 18px; border-radius: 10px; border: none; background: #ef4444; color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="check-square" size="16"></i> Review Requests &rarr;
+                    </button>
+                </div>
+
+                <div class="panel" id="overviewDoctorsPanel" style="margin-bottom: 24px;">
+                    <div class="panel-head">
+                        <h3>Registered Medical Staff & Doctors (<span id="overviewDocCount">0</span>)</h3>
+                        <a href="#" onclick="showSection(event, 'doctors')">View All Doctors &rarr;</a>
+                    </div>
+                    <div id="overviewDoctorsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 12px 0;">
+                        <p style="color: var(--text-muted); grid-column: 1/-1; text-align: center; padding: 24px;">Loading doctors...</p>
+                    </div>
+                </div>
+
+                <!-- Live Realtime Hospital Activities -->
+                <div class="panel" id="overviewActivitiesPanel" style="margin-bottom: 24px;">
+                    <div class="panel-head">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <h3>Realtime Hospital Activities</h3>
+                            <span class="live-pulse-badge"><span class="live-pulse-dot"></span> Live</span>
+                        </div>
+                        <button type="button" onclick="loadAdminRealtimeActivities()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Refresh</button>
+                    </div>
+                    <div class="activity-feed-list" id="adminRealtimeActivitiesList">
+                        <p style="color: var(--text-muted); text-align: center; padding: 20px;">Listening for live hospital events...</p>
+                    </div>
+                </div>
+
                 <!-- Advanced Medical Equipment -->
                 <div class="panel" id="equipPanel" style="margin-bottom: 24px;">
                     <div class="panel-head">
@@ -1242,6 +1398,46 @@
                     </div>
                 </div>
             </div><!-- end section-overview -->
+
+            <!-- Doctors Section -->
+            <!-- Doctors Section -->
+            <div id="section-doctors" class="hidden" style="padding: 0;">
+                <div class="top-header" style="margin-bottom: 24px;">
+                    <div class="header-title">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <h1>Doctor Management & Verification</h1>
+                            <button class="btn-edit" onclick="showSection(event, 'overview')"><i data-lucide="arrow-left" size="16"></i> Back</button>
+                        </div>
+                        <p>Verify doctor credentials, approve registration requests, and monitor live consultation queues</p>
+                    </div>
+                </div>
+
+                <!-- Sub-tabs: Requests vs Active Doctors -->
+                <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+                    <button id="tabBtnRequests" onclick="switchDoctorTab('requests')" style="background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.3); color: #38bdf8; padding: 10px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; transition: all 0.2s;">
+                        <i data-lucide="user-check" size="18"></i> Doctor Requests
+                        <span id="pendingRequestsBadge" style="background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 100px; font-size: 0.72rem; font-weight: 800;">0</span>
+                    </button>
+                    <button id="tabBtnActive" onclick="switchDoctorTab('active')" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; transition: all 0.2s;">
+                        <i data-lucide="users" size="18"></i> Active Doctors & Live Queues
+                        <span id="activeDoctorsBadge" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 2px 8px; border-radius: 100px; font-size: 0.72rem; font-weight: 800;">0</span>
+                    </button>
+                </div>
+
+                <!-- 1. Pending Verification Requests Panel -->
+                <div id="doctorRequestsPanel">
+                    <div id="doctorRequestsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px;">
+                        <p style="color: var(--text-muted); grid-column: 1/-1; text-align: center; padding: 40px;">Checking pending doctor requests...</p>
+                    </div>
+                </div>
+
+                <!-- 2. Active Doctors Panel -->
+                <div id="activeDoctorsPanel" class="hidden">
+                    <div id="doctorsListPanel" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+                        <p style="color: var(--text-muted); grid-column: 1/-1; text-align: center; padding: 40px;">Loading doctors...</p>
+                    </div>
+                </div>
+            </div><!-- end section-doctors -->
 
             <!-- Edit Profile Section -->
             <div id="section-edit-profile" class="hidden">
@@ -1453,11 +1649,138 @@
                 </form>
             </div><!-- end section-edit-profile -->
 
+            <!-- Patients & Token Bookings Section -->
+            <div id="section-patients" class="hidden">
+                <div class="top-header" style="margin-bottom: 24px;">
+                    <div class="header-title">
+                        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                            <h1>Hospital Patients & Token Bookings</h1>
+                            <span class="live-pulse-badge"><span class="live-pulse-dot"></span> Live</span>
+                        </div>
+                        <p>All patients who booked consultation tokens with doctors in your hospital</p>
+                    </div>
+                    <button class="btn-edit" onclick="showSection(event, 'overview')"><i data-lucide="arrow-left" size="16"></i> Back</button>
+                </div>
+
+                <div class="metrics-row" style="margin-bottom: 24px;">
+                    <div class="metric-card">
+                        <div class="m-icon blue"><i data-lucide="ticket"></i></div>
+                        <div>
+                            <h3 id="admPatTotal">0</h3>
+                            <p>Total Token Bookings</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-icon yellow"><i data-lucide="clock"></i></div>
+                        <div>
+                            <h3 id="admPatWaiting">0</h3>
+                            <p>Waiting / Pending</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-icon green"><i data-lucide="activity"></i></div>
+                        <div>
+                            <h3 id="admPatActive">0</h3>
+                            <p>Serving Now</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-icon orange"><i data-lucide="check-circle"></i></div>
+                        <div>
+                            <h3 id="admPatCompleted">0</h3>
+                            <p>Completed Visits</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head" style="flex-wrap: wrap; gap: 12px;">
+                        <h3>Patient Token Directory</h3>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="admPatientSearch" placeholder="Search patient, ID, or token #..."
+                                onkeyup="renderHospitalPatientsTable()"
+                                style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 0.84rem;">
+                            <select id="admPatientDocFilter" onchange="renderHospitalPatientsTable()"
+                                style="background: #0d1321; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 0.84rem;">
+                                <option value="all">All Doctors</option>
+                            </select>
+                            <select id="admPatientStatusFilter" onchange="renderHospitalPatientsTable()"
+                                style="background: #0d1321; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 0.84rem;">
+                                <option value="all">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="waiting">Waiting</option>
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">
+                                    <th style="padding: 14px 12px;">Token #</th>
+                                    <th style="padding: 14px 12px;">Patient</th>
+                                    <th style="padding: 14px 12px;">Doctor</th>
+                                    <th style="padding: 14px 12px;">Booked At</th>
+                                    <th style="padding: 14px 12px;">Token Status</th>
+                                    <th style="padding: 14px 12px;">Treatment Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminPatientsTableBody">
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 36px;">Loading patients...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- end section-patients -->
+
         </main>
     </div>
 
     <!-- Add Equipment Modal -->
-    <div id="equipModal" class="modal-overlay hidden">
+    
+            <!-- Patient Reviews Section -->
+            <div id="section-feedback" class="hidden">
+                <div class="top-header" style="margin-bottom: 24px;">
+                    <div class="header-title">
+                        <h1>Patient Reviews & Feedback</h1>
+                        <p>Real ratings and verified reviews submitted by patients through MediQ</p>
+                    </div>
+                </div>
+
+                <div class="metrics-row" style="margin-bottom: 28px;">
+                    <div class="metric-card">
+                        <div class="m-icon green"><i data-lucide="star"></i></div>
+                        <div>
+                            <h3 id="adminAvgRating">-</h3>
+                            <p>Average Rating</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-icon yellow"><i data-lucide="message-square"></i></div>
+                        <div>
+                            <h3 id="adminTotalReviews">0</h3>
+                            <p>Total Reviews</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3>Patient Testimonials & Reviews</h3>
+                        <button class="btn-edit" onclick="loadHospitalFeedback()" style="font-size: 0.82rem; padding: 6px 14px;">
+                            <i data-lucide="refresh-cw" size="14"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="adminFeedbackContainer" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+                        <p style="text-align: center; color: var(--text-muted); padding: 30px;">Loading feedback…</p>
+                    </div>
+                </div>
+            </div>
+
+<div id="equipModal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
                 <h3 style="color: #fff; display: flex; align-items: center; gap: 10px;">
@@ -1495,11 +1818,115 @@
         </div>
     </div>
 
+    <!-- Doctor Certificate Viewer Modal -->
+    <div id="certViewerModal" class="modal-overlay hidden" style="z-index: 99999;">
+        <div class="modal-content" style="max-width: 650px; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px;">
+                <h3 style="color: #fff; display: flex; align-items: center; gap: 10px; font-size: 1.15rem; margin: 0;">
+                    <i data-lucide="award" size="22" style="color: #38bdf8;"></i> Medical Certificate & Verification
+                </h3>
+                <button type="button" class="close-btn" onclick="closeCertViewer()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px 0;">
+                <div id="certDocDetails" style="margin-bottom: 16px; background: rgba(255,255,255,0.03); padding: 14px 18px; border-radius: 12px; font-size: 0.88rem; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.06);">
+                    <!-- Dynamic doctor info -->
+                </div>
+                <div style="text-align: center; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; max-height: 440px; overflow: auto; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <img id="certViewerImg" src="" style="max-width: 100%; max-height: 400px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); object-fit: contain;">
+                    <div id="certViewerEmptyNotice" class="hidden" style="color: #64748b; padding: 40px 20px;">
+                        <i data-lucide="file-x" size="44" style="margin-bottom: 10px; opacity: 0.5;"></i>
+                        <p style="margin: 0;">No certificate image was uploaded with this request.</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;" id="certModalActionButtons">
+                    <!-- Approve / Reject buttons inserted dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminToastContainer" class="admin-toast-container"></div>
     <script src="../js/services/supabase.js"></script>
     <script>
         lucide.createIcons();
 
         let currentHosp = null;
+
+        
+        async function loadHospitalFeedback() {
+            if (!currentHosp || !currentHosp.id) return;
+            const container = document.getElementById('adminFeedbackContainer');
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 30px;">Loading feedback…</p>';
+
+            try {
+                const { data: reviews, error } = await window.supabaseClient
+                    .from('hospital_feedback')
+                    .select('*')
+                    .eq('hospital_id', currentHosp.id)
+                    .order('created_at', { ascending: false });
+
+                if (error || !reviews || reviews.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">No patient reviews recorded yet for this hospital.</p>';
+                    document.getElementById('adminAvgRating').innerText = 'N/A';
+                    document.getElementById('adminTotalReviews').innerText = '0';
+                    return;
+                }
+
+                document.getElementById('adminTotalReviews').innerText = reviews.length;
+                const avg = (reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / reviews.length).toFixed(1);
+                document.getElementById('adminAvgRating').innerText = avg + ' / 5';
+
+                container.innerHTML = reviews.map(r => {
+                    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                    const dt = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
+                    return `
+                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <strong style="color: #fff; font-size: 1rem;">${r.patient_name || 'Anonymous Patient'}</strong>
+                                    ${r.patient_email ? '<span style="color: var(--text-muted); font-size: 0.8rem;">(' + r.patient_email + ')</span>' : ''}
+                                </div>
+                                <span style="color: #facc15; font-size: 1.1rem; letter-spacing: 2px;">${stars}</span>
+                            </div>
+                            <span style="display: inline-block; background: rgba(14, 165, 233, 0.12); color: #38bdf8; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;">${r.category || 'General Experience'}</span>
+                            <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; margin: 0 0 8px 0;">${r.feedback_text}</p>
+                            <small style="color: var(--text-muted); font-size: 0.78rem;">Submitted on ${dt}</small>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            } catch(e) {
+                container.innerHTML = '<p style="text-align: center; color: var(--danger); padding: 30px;">Error loading feedback: ' + e.message + '</p>';
+            }
+        }
+
+
+        /* ── Logout: properly signs out of Supabase ── */
+        async function handleAdminLogout(e) {
+            if (e) e.preventDefault();
+            try {
+                await Promise.race([
+                    window.supabaseClient.auth.signOut(),
+                    new Promise(res => setTimeout(res, 800))
+                ]);
+            } catch(err) {
+                console.warn(err);
+            } finally {
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && (k.startsWith('sb-') || k.includes('supabase') || k.startsWith('mediq_'))) {
+                        localStorage.removeItem(k);
+                    }
+                }
+                for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                    const k = sessionStorage.key(i);
+                    if (k && (k.startsWith('sb-') || k.includes('supabase') || k.startsWith('mediq_'))) {
+                        sessionStorage.removeItem(k);
+                    }
+                }
+                window.location.href = '../auth.html?role=admin';
+            }
+        }
 
         // JS additions for premium modal
         let map, marker;
@@ -1629,17 +2056,23 @@
         }
 
         async function loadDashboard() {
-            const { data: { user } } = await window.supabaseClient.auth.getUser();
+            const { data: { session } } = await window.supabaseClient.auth.getSession();
+            const user = session?.user;
             if (!user) {
-                window.location.href = '../auth.html';
+                window.location.href = '../auth.html?role=admin';
                 return;
             }
+            if (session.access_token && window.supabaseClient.realtime) {
+                window.supabaseClient.realtime.setAuth(session.access_token);
+            }
 
-            const { data: hospital } = await window.supabaseClient
+            const { data: hospital, error: hErr } = await window.supabaseClient
                 .from('hospitals')
                 .select('*')
-                .eq('admin_id', user.id)
-                .single();
+                .or(`admin_id.eq.${user.id},hospital_email.eq.${user.email}`)
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle();
 
             if (hospital) {
                 currentHosp = hospital;
@@ -1657,9 +2090,15 @@
 
                 document.getElementById('mainHospAddress').innerText = hospital.address || 'Address not set';
 
-                // Show Join Code
+                // Show Join Code (or generate if missing)
                 if (hospital.join_code) {
                     document.getElementById('hospJoinCode').innerText = hospital.join_code;
+                } else {
+                    const newCode = 'HOSP-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                    window.supabaseClient.from('hospitals').update({ join_code: newCode }).eq('id', hospital.id).then(() => {
+                        hospital.join_code = newCode;
+                        document.getElementById('hospJoinCode').innerText = newCode;
+                    });
                 }
 
                 // Banner Stats Visibility
@@ -1761,7 +2200,31 @@
                     servicesPanel.classList.add('hidden');
                 }
             } else {
-                window.location.href = '../auth.html';
+                window.location.href = '../auth.html?role=admin';
+            }
+
+            // Load registered doctors count for overview
+            if (currentHosp) {
+                const { data: docsList, count } = await window.supabaseClient
+                    .from('profiles')
+                    .select('id, name', { count: 'exact' })
+                    .eq('hospital_id', currentHosp.id);
+                
+                const docCount = docsList ? docsList.length : 0;
+                
+                // Update the metrics
+                const docsGroup = document.getElementById('metricDocsGroup');
+                if (docsGroup) {
+                    docsGroup.classList.remove('hidden');
+                    const h3 = docsGroup.querySelector('h3');
+                    if (h3) h3.innerText = docCount + '+';
+                }
+                const statDocs = document.getElementById('statDocsGroup');
+                if (statDocs) {
+                    statDocs.classList.remove('hidden');
+                    const statVal = document.getElementById('statDocs');
+                    if (statVal) statVal.innerText = docCount + '+';
+                }
             }
         }
 
@@ -1780,7 +2243,7 @@
             if (e) e.preventDefault();
             const sidebar = document.querySelector('.sidebar');
             const layout = document.querySelector('.dashboard-layout');
-            const sections = ['overview', 'edit-profile'];
+            const sections = ['overview', 'edit-profile', 'doctors', 'feedback', 'patients'];
 
             sections.forEach(id => {
                 const el = document.getElementById('section-' + id);
@@ -1803,6 +2266,21 @@
                 layout.style.gridTemplateColumns = '260px 1fr';
             }
 
+            // Load doctors or patients when switching tabs
+            if (sectionId === 'doctors') {
+                loadDoctorsList();
+            }
+            if (sectionId === 'patients') {
+                loadHospitalPatients();
+            }
+
+            // Update active nav
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (sectionId === 'overview') document.querySelector('.nav-item[data-section="overview"]')?.classList.add('active');
+            if (sectionId === 'doctors') document.querySelector('.nav-item[data-section="doctors"]')?.classList.add('active');
+            if (sectionId === 'feedback') document.querySelector('.nav-item[data-section="feedback"]')?.classList.add('active');
+            if (sectionId === 'patients') document.querySelector('.nav-item[data-section="patients"]')?.classList.add('active');
+
             // Scroll to top
             document.querySelector('.main-content').scrollTop = 0;
         }
@@ -1821,18 +2299,32 @@
         }
 
         async function uploadImage(file, prefix) {
-            const path = `${currentHosp.id}/${prefix}_${Date.now()}`;
-            const { data, error } = await window.supabaseClient.storage
-                .from('hospital-images')
-                .upload(path, file, { upsert: true });
+            if (!file) return null;
+            // 1. Try Supabase Storage first
+            try {
+                const ext = file.name ? file.name.split('.').pop() : 'jpg';
+                const path = `${currentHosp?.id || 'admin'}/${prefix}_${Date.now()}.${ext}`;
+                const { data, error } = await window.supabaseClient.storage
+                    .from('hospital-images')
+                    .upload(path, file, { upsert: true });
 
-            if (error) throw error;
+                if (!error) {
+                    const { data: { publicUrl } } = window.supabaseClient.storage
+                        .from('hospital-images')
+                        .getPublicUrl(path);
+                    if (publicUrl) return publicUrl;
+                }
+            } catch (storageErr) {
+                console.warn('Supabase storage not available, falling back to base64 encoding:', storageErr);
+            }
 
-            const { data: { publicUrl } } = window.supabaseClient.storage
-                .from('hospital-images')
-                .getPublicUrl(path);
-
-            return publicUrl;
+            // 2. Reliable fallback: base64 Data URL (stored directly in DB, works with 0 setup)
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
         }
 
         let galleryImages = [];
@@ -2029,6 +2521,12 @@
                 updates.services = Array.from(document.querySelectorAll('.service-checkbox input:checked'))
                     .map(cb => cb.parentElement.innerText.trim());
 
+                // Ensure admin_id is linked to the current user
+                const { data: { user: currentUser } } = await window.supabaseClient.auth.getUser();
+                if (currentUser) {
+                    updates.admin_id = currentUser.id;
+                }
+
                 const { error } = await window.supabaseClient
                     .from('hospitals')
                     .update(updates)
@@ -2038,7 +2536,7 @@
 
                 alert("Profile and Gallery updated successfully!");
                 showSection(null, 'overview');
-                loadDashboard();
+                await loadDashboard();
             } catch (err) {
                 alert("Update failed: " + err.message);
                 console.error(err);
@@ -2065,7 +2563,6 @@
                 const { latitude, longitude } = position.coords;
 
                 try {
-                    // Reverse geocoding using Nominatim (Free)
                     const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`);
                     const data = await response.json();
 
@@ -2073,7 +2570,6 @@
                         const addr = data.address;
                         const fullAddress = data.display_name;
 
-                        // Fill form fields
                         document.getElementById('epAddress').value = (addr.road || '') + (addr.suburb ? ', ' + addr.suburb : '');
                         document.getElementById('epCity').value = addr.city || addr.town || addr.village || '';
                         document.getElementById('epState').value = addr.state || '';
@@ -2096,20 +2592,704 @@
             });
         }
 
-        // Handle Image Previews
+        /* ── Load and render doctors registered to this hospital ── */
+        let _allHospitalDoctors = [];
+        let _realtimeAdminSubscribed = false;
+
+        function switchDoctorTab(tab) {
+            const reqPanel = document.getElementById('doctorRequestsPanel');
+            const actPanel = document.getElementById('activeDoctorsPanel');
+            const btnReq = document.getElementById('tabBtnRequests');
+            const btnAct = document.getElementById('tabBtnActive');
+
+            if (tab === 'requests') {
+                reqPanel?.classList.remove('hidden');
+                actPanel?.classList.add('hidden');
+                btnReq.style.background = 'rgba(14, 165, 233, 0.15)';
+                btnReq.style.borderColor = 'rgba(14, 165, 233, 0.3)';
+                btnReq.style.color = '#38bdf8';
+                btnAct.style.background = 'rgba(255,255,255,0.04)';
+                btnAct.style.borderColor = 'rgba(255,255,255,0.08)';
+                btnAct.style.color = 'var(--text-muted)';
+            } else {
+                actPanel?.classList.remove('hidden');
+                reqPanel?.classList.add('hidden');
+                btnAct.style.background = 'rgba(14, 165, 233, 0.15)';
+                btnAct.style.borderColor = 'rgba(14, 165, 233, 0.3)';
+                btnAct.style.color = '#38bdf8';
+                btnReq.style.background = 'rgba(255,255,255,0.04)';
+                btnReq.style.borderColor = 'rgba(255,255,255,0.08)';
+                btnReq.style.color = 'var(--text-muted)';
+            }
+            lucide.createIcons();
+        }
+
+        function openCertViewer(docId) {
+            const doc = _allHospitalDoctors.find(d => d.id === docId);
+            if (!doc) return;
+
+            const modal = document.getElementById('certViewerModal');
+            const details = document.getElementById('certDocDetails');
+            const img = document.getElementById('certViewerImg');
+            const emptyNotice = document.getElementById('certViewerEmptyNotice');
+            const actions = document.getElementById('certModalActionButtons');
+
+            details.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin: 0 0 4px 0; color: #fff; font-size: 1.05rem;">${doc.name || 'Doctor'}</h4>
+                        <p style="margin: 0; color: #94a3b8; font-size: 0.8rem;">${doc.email || ''} • ${doc.specialization || 'General Practitioner'}</p>
+                    </div>
+                    <span style="background: rgba(234, 179, 8, 0.15); color: #facc15; padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
+                        Pending Review
+                    </span>
+                </div>
+            `;
+
+            if ((doc.certificate_url || (doc.description && doc.description.includes('[CERTIFICATE]:') ? doc.description.split('[CERTIFICATE]:')[1] : null))) {
+                img.src = (doc.certificate_url || (doc.description && doc.description.includes('[CERTIFICATE]:') ? doc.description.split('[CERTIFICATE]:')[1] : null));
+                img.style.display = 'block';
+                emptyNotice.classList.add('hidden');
+            } else {
+                img.style.display = 'none';
+                emptyNotice.classList.remove('hidden');
+            }
+
+            actions.innerHTML = `
+                <button type="button" onclick="approveDoctor('${doc.id}', '${(doc.name || 'Doctor').replace(/'/g, "\\'")}')" style="flex: 1; padding: 12px; border-radius: 12px; border: none; background: #22c55e; color: #fff; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i data-lucide="check" size="18"></i> Approve Doctor
+                </button>
+                <button type="button" onclick="rejectDoctor('${doc.id}', '${(doc.name || 'Doctor').replace(/'/g, "\\'")}')" style="flex: 1; padding: 12px; border-radius: 12px; border: none; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i data-lucide="x" size="18"></i> Reject Request
+                </button>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCertViewer() {
+            document.getElementById('certViewerModal')?.classList.add('hidden');
+        }
+
+        async function approveDoctor(docId, docName) {
+            if (!confirm(`Are you sure you want to approve ${docName}? They will be registered and granted access to MediQ Doctor Portal.`)) return;
+
+            try {
+                const { error } = await window.supabaseClient
+                    .from('profiles')
+                    .update({
+                        status: 'approved',
+                        onboarding_complete: true,
+                        rejection_reason: null,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', docId);
+
+                if (error) throw error;
+
+                alert(`✓ Dr. ${docName} approved successfully!`);
+                closeCertViewer();
+                await loadDoctorsList();
+            } catch (err) {
+                alert('Failed to approve doctor: ' + err.message);
+            }
+        }
+
+        async function rejectDoctor(docId, docName) {
+            const reason = prompt(`Enter reason for rejecting Dr. ${docName}:`, 'Medical certificate or credentials could not be verified.');
+            if (reason === null) return; // user cancelled
+
+            try {
+                const { error } = await window.supabaseClient
+                    .from('profiles')
+                    .update({
+                        status: 'rejected',
+                        onboarding_complete: false,
+                        rejection_reason: reason,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', docId);
+
+                if (error) throw error;
+
+                alert(`Dr. ${docName}'s registration has been rejected.`);
+                closeCertViewer();
+                await loadDoctorsList();
+            } catch (err) {
+                alert('Failed to reject request: ' + err.message);
+            }
+        }
+
+        function getAdminLocalStartOfDayISO() {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            return d.toISOString();
+        }
+
+        function showAdminToast(htmlMsg) {
+            const container = document.getElementById('adminToastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'admin-toast';
+            el.innerHTML = htmlMsg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 6500);
+        }
+
+        async function loadAdminRealtimeActivities() {
+            const list = document.getElementById('adminRealtimeActivitiesList');
+            if (!list || !currentHosp) return;
+
+            const docMap = {};
+            (_allHospitalDoctors || []).forEach(d => { docMap[d.id] = d; });
+            const docIds = Object.keys(docMap);
+
+            try {
+                const events = [];
+
+                if (docIds.length > 0) {
+                    const { data: tokRows } = await window.supabaseClient
+                        .from('tokens')
+                        .select('id, num, patient_name, status, doctor_id, created_at')
+                        .in('doctor_id', docIds)
+                        .order('created_at', { ascending: false })
+                        .limit(12);
+
+                    (tokRows || []).forEach(t => {
+                        const dName = docMap[t.doctor_id]?.name || 'Doctor';
+                        events.push({
+                            ts: t.created_at,
+                            badge: t.status.toUpperCase(),
+                            color: t.status === 'active' ? '#38bdf8' : (t.status === 'completed' ? '#4ade80' : (t.status === 'cancelled' ? '#f87171' : '#facc15')),
+                            text: `Token <strong>#${t.num}</strong> — <strong>${t.patient_name || 'Patient'}</strong> with <strong>${dName}</strong>`
+                        });
+                    });
+                }
+
+                const { data: costRows } = await window.supabaseClient
+                    .from('treatment_cost_estimates')
+                    .select('id, token_id, doctor_id, total_estimated_amount, status, updated_at, created_at')
+                    .eq('hospital_id', currentHosp.id)
+                    .order('updated_at', { ascending: false })
+                    .limit(10);
+
+                (costRows || []).forEach(c => {
+                    const dName = docMap[c.doctor_id]?.name || 'Doctor';
+                    const amt = Number(c.total_estimated_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const colorMap = { pending: '#facc15', accepted: '#4ade80', rejected: '#f87171', revised: '#60a5fa' };
+                    events.push({
+                        ts: c.updated_at || c.created_at,
+                        badge: `COST ${c.status.toUpperCase()}`,
+                        color: colorMap[c.status] || '#94a3b8',
+                        text: `Treatment Estimate <strong>₹${amt}</strong> (${dName})`
+                    });
+                });
+
+                (_allHospitalDoctors || []).slice(0, 6).forEach(d => {
+                    events.push({
+                        ts: d.updated_at || currentHosp.created_at,
+                        badge: d.status === 'pending' ? 'DOCTOR REQUEST' : (d.status === 'rejected' ? 'REJECTED' : 'DOCTOR VERIFIED'),
+                        color: d.status === 'pending' ? '#facc15' : (d.status === 'rejected' ? '#f87171' : '#4ade80'),
+                        text: `<strong>${d.name || 'Doctor'}</strong> (${d.specialization || 'General'})`
+                    });
+                });
+
+                events.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
+                const top = events.slice(0, 15);
+
+                if (top.length === 0) {
+                    list.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No recent hospital activities yet.</p>';
+                    return;
+                }
+
+                list.innerHTML = top.map(ev => `
+                    <div class="activity-row">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="background: rgba(255,255,255,0.06); color: ${ev.color}; border: 1px solid ${ev.color}44; padding: 3px 9px; border-radius: 100px; font-size: 0.7rem; font-weight: 800;">${ev.badge}</span>
+                            <span style="color: #e2e8f0;">${ev.text}</span>
+                        </div>
+                        <span style="color: #64748b; font-size: 0.75rem;">${ev.ts ? new Date(ev.ts).toLocaleString() : '-'}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.warn('Error loading admin realtime activities:', err);
+            }
+        }
+
+        async function updateAdminTokenStats(approvedDocs) {
+            if (!approvedDocs || approvedDocs.length === 0) return;
+            const today = getAdminLocalStartOfDayISO();
+
+            for (const doc of approvedDocs) {
+                try {
+                    const { data: tokens } = await window.supabaseClient
+                        .from('tokens')
+                        .select('num, status')
+                        .eq('doctor_id', doc.id)
+                        .gte('created_at', today);
+
+                    if (tokens) {
+                        const serving = tokens.find(t => t.status === 'active')?.num || 0;
+                        const total = tokens.length;
+                        const waiting = tokens.filter(t => t.status === 'pending' || t.status === 'waiting').length;
+
+                        // Update in Active list & Overview list
+                        const sEls = document.querySelectorAll(`.admin-serving-${doc.id}`);
+                        const tEls = document.querySelectorAll(`.admin-total-${doc.id}`);
+                        const wEls = document.querySelectorAll(`.admin-waiting-${doc.id}`);
+
+                        sEls.forEach(el => el.textContent = serving > 0 ? `#${serving}` : '-');
+                        tEls.forEach(el => el.textContent = total);
+                        wEls.forEach(el => el.textContent = waiting);
+                    }
+                } catch (err) {
+                    console.error('Error updating token stats for doc:', doc.id, err);
+                }
+            }
+        }
+
+        function setupAdminRealtime() {
+            if (_realtimeAdminSubscribed || !currentHosp) return;
+            _realtimeAdminSubscribed = true;
+
+            window.supabaseClient
+                .channel('admin-realtime-tokens-' + currentHosp.id)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'tokens' }, async (payload) => {
+                    const row = payload.new || payload.old;
+                    const belongsToHosp = row && _allHospitalDoctors.some(d => d.id === row.doctor_id);
+                    if (belongsToHosp) {
+                        const approved = _allHospitalDoctors.filter(d => d.status !== 'pending' && d.status !== 'rejected');
+                        await updateAdminTokenStats(approved);
+                        await loadAdminRealtimeActivities();
+                        if (!document.getElementById('section-patients')?.classList.contains('hidden')) {
+                            await loadHospitalPatients();
+                        }
+                        if (payload.eventType === 'INSERT' && payload.new) {
+                            showAdminToast(`<strong>New Token Booked:</strong> #${payload.new.num} for ${payload.new.patient_name || 'Patient'}`);
+                        }
+                    }
+                })
+                .subscribe();
+
+            window.supabaseClient
+                .channel('admin-realtime-profiles-' + currentHosp.id)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `hospital_id=eq.${currentHosp.id}` }, async (payload) => {
+                    await loadDoctorsList();
+                    if (payload.eventType === 'INSERT' && payload.new?.status === 'pending') {
+                        showAdminToast(`<strong>New Doctor Request:</strong> ${payload.new.name || 'Applicant'} submitted verification.`);
+                    }
+                })
+                .subscribe();
+
+            window.supabaseClient
+                .channel('admin-realtime-costs-' + currentHosp.id)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'treatment_cost_estimates', filter: `hospital_id=eq.${currentHosp.id}` }, async (payload) => {
+                    await loadAdminRealtimeActivities();
+                    if (!document.getElementById('section-patients')?.classList.contains('hidden')) {
+                        await loadHospitalPatients();
+                    }
+                    if (payload.new) {
+                        const amt = Number(payload.new.total_estimated_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        showAdminToast(`<strong>Treatment Cost (${payload.new.status.toUpperCase()}):</strong> ₹${amt}`);
+                    }
+                })
+                .subscribe();
+
+            window.supabaseClient
+                .channel('admin-realtime-hosp-' + currentHosp.id)
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'hospitals', filter: `id=eq.${currentHosp.id}` }, async () => {
+                    await loadDashboard();
+                })
+                .subscribe();
+
+            setInterval(async () => {
+                if (!currentHosp) return;
+                const approved = _allHospitalDoctors.filter(d => d.status !== 'pending' && d.status !== 'rejected');
+                await Promise.all([
+                    updateAdminTokenStats(approved),
+                    loadAdminRealtimeActivities()
+                ]);
+            }, 20000);
+        }
+
+        async function loadDoctorsList() {
+            if (!currentHosp) return;
+
+            const overviewPanel = document.getElementById('overviewDoctorsList');
+            const fullActivePanel = document.getElementById('doctorsListPanel');
+            const requestsList = document.getElementById('doctorRequestsList');
+            const countEl = document.getElementById('overviewDocCount');
+            const alertBanner = document.getElementById('pendingDoctorAlert');
+            const alertCount = document.getElementById('alertPendingCount');
+            const reqBadge = document.getElementById('pendingRequestsBadge');
+            const actBadge = document.getElementById('activeDoctorsBadge');
+
+            const { data: doctors, error } = await window.supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('hospital_id', currentHosp.id)
+                .order('updated_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading hospital doctors:', error);
+            }
+
+            _allHospitalDoctors = doctors || [];
+
+            const pending = _allHospitalDoctors.filter(d => d.status === 'pending');
+            const approved = _allHospitalDoctors.filter(d => d.status !== 'pending' && d.status !== 'rejected');
+
+            // Update badges & counters
+            if (countEl) countEl.innerText = approved.length;
+            if (reqBadge) reqBadge.innerText = pending.length;
+            if (actBadge) actBadge.innerText = approved.length;
+
+            const statDocs = document.getElementById('statDocs');
+            if (statDocs) statDocs.innerText = approved.length + '+';
+            const metricDocs = document.getElementById('metricDocsGroup');
+            if (metricDocs) {
+                const h3 = metricDocs.querySelector('h3');
+                if (h3) h3.innerText = approved.length + '+';
+            }
+
+            // Pending alert banner in Overview
+            if (pending.length > 0) {
+                alertBanner?.classList.remove('hidden');
+                if (alertCount) alertCount.innerText = pending.length;
+            } else {
+                alertBanner?.classList.add('hidden');
+            }
+
+            // ── Render 1: Pending Doctor Requests ──
+            if (requestsList) {
+                if (pending.length === 0) {
+                    requestsList.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 48px; background: rgba(255,255,255,0.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.08); color: var(--text-muted);">
+                            <i data-lucide="check-circle" size="40" style="margin-bottom: 12px; color: #22c55e; opacity: 0.8;"></i>
+                            <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1.05rem;">All Caught Up!</h4>
+                            <p style="margin: 0; font-size: 0.85rem;">No pending doctor registration requests awaiting verification.</p>
+                        </div>`;
+                } else {
+                    requestsList.innerHTML = pending.map(doc => `
+                        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                                    <div style="display: flex; gap: 12px; align-items: center;">
+                                        <div style="width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(249, 115, 22, 0.2)); border: 1px solid rgba(234, 179, 8, 0.4); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; color: #facc15;">
+                                            ${(doc.name || 'D').charAt(0).toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <h4 style="margin: 0 0 2px 0; color: #fff; font-size: 1rem; font-weight: 700;">${doc.name || 'Dr. Medical Applicant'}</h4>
+                                            <p style="margin: 0; color: #94a3b8; font-size: 0.8rem;">${doc.email || ''}</p>
+                                        </div>
+                                    </div>
+                                    <span style="background: rgba(234, 179, 8, 0.15); color: #facc15; padding: 4px 10px; border-radius: 100px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">
+                                        Verification Required
+                                    </span>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 14px;">
+                                    <p style="margin: 0 0 4px 0;"><strong>Specialization:</strong> ${doc.specialization || 'General Practitioner'}</p>
+                                    <p style="margin: 0;"><strong>Certificate:</strong> ${(doc.certificate_url || (doc.description && doc.description.includes('[CERTIFICATE]:') ? doc.description.split('[CERTIFICATE]:')[1] : null)) ? '<span style="color: #4ade80; font-weight: 600;">✓ Document Uploaded</span>' : '<span style="color: #f87171;">✗ No Document</span>'}</p>
+                                </div>
+                                ${(doc.certificate_url || (doc.description && doc.description.includes('[CERTIFICATE]:') ? doc.description.split('[CERTIFICATE]:')[1] : null)) ? `
+                                    <div style="margin-bottom: 14px; position: relative; border-radius: 10px; overflow: hidden; height: 110px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="openCertViewer('${doc.id}')">
+                                        <img src="${(doc.certificate_url || (doc.description && doc.description.includes('[CERTIFICATE]:') ? doc.description.split('[CERTIFICATE]:')[1] : null))}" style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.85);">
+                                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); color: #fff; font-size: 0.8rem; font-weight: 700; gap: 6px;">
+                                            <i data-lucide="zoom-in" size="16"></i> Click to View Certificate
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="button" onclick="approveDoctor('${doc.id}', '${(doc.name || 'Doctor').replace(/'/g, "\\'")}')" style="flex: 1; padding: 10px 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);">
+                                    <i data-lucide="check" size="16"></i> Approve
+                                </button>
+                                <button type="button" onclick="rejectDoctor('${doc.id}', '${(doc.name || 'Doctor').replace(/'/g, "\\'")}')" style="flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.15); color: #f87171; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                    <i data-lucide="x" size="16"></i> Reject
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // ── Render 2: Active / Approved Doctors ──
+            const renderActiveCards = (docList) => {
+                if (docList.length === 0) {
+                    return `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.08);">
+                            <i data-lucide="users" size="36" style="margin-bottom: 12px; opacity: 0.4;"></i>
+                            <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1rem;">No Active Doctors Yet</h4>
+                            <p style="margin: 0 0 16px 0; font-size: 0.85rem;">Share your Join Code with your doctors so they can submit their registration:</p>
+                            <button onclick="copyJoinCode()" style="background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.3); color: #c4b5fd; padding: 8px 18px; border-radius: 100px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                                <i data-lucide="copy" size="14"></i> Copy Code: ${currentHosp.join_code || 'N/A'}
+                            </button>
+                        </div>`;
+                }
+
+                return docList.map(doc => `
+                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: all 0.2s;">
+                        <div style="display: flex; gap: 14px; align-items: center;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(16,185,129,0.2)); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.15rem; font-weight: 700; flex-shrink: 0; overflow: hidden; border: 1px solid rgba(14,165,233,0.3);">
+                                ${doc.photo_url ? `<img src="${doc.photo_url}" style="width:100%;height:100%;object-fit:cover;">` : (doc.name || 'D').charAt(0).toUpperCase()}
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <h4 style="margin: 0; font-size: 0.95rem; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${doc.name || 'Dr. Medical Staff'}</h4>
+                                    <span style="background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 2px 6px; border-radius: 100px; font-size: 0.65rem; font-weight: 800;">VERIFIED</span>
+                                </div>
+                                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">${doc.specialization || 'General'} ${doc.qualification ? '• ' + doc.qualification : ''}</p>
+                                <p style="margin: 2px 0 0 0; font-size: 0.72rem; color: #64748b;">${doc.email || ''} ${doc.room_number ? '• Room ' + doc.room_number : ''}</p>
+                            </div>
+                        </div>
+
+                        <!-- Live Queue Metrics Box -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px; text-align: center;">
+                            <div>
+                                <span style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Serving</span>
+                                <h5 class="admin-serving-${doc.id}" style="margin: 2px 0 0 0; font-size: 1.05rem; color: #22c55e; font-family: 'Outfit', sans-serif;">-</h5>
+                            </div>
+                            <div style="border-left: 1px solid rgba(255,255,255,0.06); border-right: 1px solid rgba(255,255,255,0.06);">
+                                <span style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Waiting</span>
+                                <h5 class="admin-waiting-${doc.id}" style="margin: 2px 0 0 0; font-size: 1.05rem; color: #f59e0b; font-family: 'Outfit', sans-serif;">0</h5>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Total Today</span>
+                                <h5 class="admin-total-${doc.id}" style="margin: 2px 0 0 0; font-size: 1.05rem; color: #38bdf8; font-family: 'Outfit', sans-serif;">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            const activeCardsHtml = renderActiveCards(approved);
+            if (overviewPanel) overviewPanel.innerHTML = activeCardsHtml;
+            if (fullActivePanel) fullActivePanel.innerHTML = activeCardsHtml;
+
+            lucide.createIcons();
+
+            // Fetch live token stats & activities for this hospital
+            await Promise.all([
+                updateAdminTokenStats(approved),
+                loadAdminRealtimeActivities()
+            ]);
+
+            // Establish realtime subscriptions
+            setupAdminRealtime();
+        }
+
+        let _hospitalPatientsCache = [];
+        let _hospitalCostsByToken = {};
+
+        async function loadHospitalPatients() {
+            const tbody = document.getElementById('adminPatientsTableBody');
+            if (!tbody || !currentHosp) return;
+
+            if (!_allHospitalDoctors || _allHospitalDoctors.length === 0) {
+                const { data: docs } = await window.supabaseClient
+                    .from('profiles')
+                    .select('*')
+                    .eq('hospital_id', currentHosp.id);
+                _allHospitalDoctors = docs || [];
+            }
+
+            const docFilter = document.getElementById('admPatientDocFilter');
+            if (docFilter) {
+                const prev = docFilter.value;
+                docFilter.innerHTML = '<option value="all">All Doctors</option>' +
+                    _allHospitalDoctors.map(d => `<option value="${d.id}">${d.name || 'Doctor'} (${d.specialization || 'General'})</option>`).join('');
+                if (prev) docFilter.value = prev;
+            }
+
+            const docIds = _allHospitalDoctors.map(d => d.id);
+            if (docIds.length === 0) {
+                _hospitalPatientsCache = [];
+                renderHospitalPatientsTable();
+                return;
+            }
+
+            const [{ data: tokens, error }, { data: costs }] = await Promise.all([
+                window.supabaseClient
+                    .from('tokens')
+                    .select('*')
+                    .in('doctor_id', docIds)
+                    .order('created_at', { ascending: false }),
+                window.supabaseClient
+                    .from('treatment_cost_estimates')
+                    .select('*')
+                    .eq('hospital_id', currentHosp.id)
+            ]);
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger); padding: 30px;">Error loading patients: ${error.message}</td></tr>`;
+                return;
+            }
+
+            _hospitalPatientsCache = tokens || [];
+            _hospitalCostsByToken = {};
+            (costs || []).forEach(c => { _hospitalCostsByToken[c.token_id] = c; });
+
+            renderHospitalPatientsTable();
+        }
+
+        function renderHospitalPatientsTable() {
+            const tbody = document.getElementById('adminPatientsTableBody');
+            if (!tbody) return;
+
+            const search = (document.getElementById('admPatientSearch')?.value || '').toLowerCase().trim();
+            const docFilter = document.getElementById('admPatientDocFilter')?.value || 'all';
+            const statusFilter = document.getElementById('admPatientStatusFilter')?.value || 'all';
+
+            const docMap = {};
+            (_allHospitalDoctors || []).forEach(d => { docMap[d.id] = d; });
+
+            const total = _hospitalPatientsCache.length;
+            const waiting = _hospitalPatientsCache.filter(t => t.status === 'pending' || t.status === 'waiting').length;
+            const active = _hospitalPatientsCache.filter(t => t.status === 'active').length;
+            const completed = _hospitalPatientsCache.filter(t => t.status === 'completed').length;
+
+            if (document.getElementById('admPatTotal')) document.getElementById('admPatTotal').textContent = total;
+            if (document.getElementById('admPatWaiting')) document.getElementById('admPatWaiting').textContent = waiting;
+            if (document.getElementById('admPatActive')) document.getElementById('admPatActive').textContent = active;
+            if (document.getElementById('admPatCompleted')) document.getElementById('admPatCompleted').textContent = completed;
+
+            const filtered = _hospitalPatientsCache.filter(t => {
+                if (docFilter !== 'all' && t.doctor_id !== docFilter) return false;
+                if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+                if (search) {
+                    const d = docMap[t.doctor_id];
+                    const hay = `${t.patient_name || ''} ${t.patient_id || ''} ${t.patient_phone || ''} #${t.num} ${d?.name || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 36px;">No patient token bookings found for this hospital.</td></tr>';
+                return;
+            }
+
+            const statusColors = {
+                pending: '#facc15',
+                waiting: '#facc15',
+                active: '#38bdf8',
+                completed: '#4ade80',
+                cancelled: '#f87171'
+            };
+
+            const costColors = {
+                pending: '#facc15',
+                accepted: '#4ade80',
+                rejected: '#f87171',
+                revised: '#60a5fa'
+            };
+
+            tbody.innerHTML = filtered.map(t => {
+                const d = docMap[t.doctor_id] || {};
+                const est = _hospitalCostsByToken[t.id];
+                const sColor = statusColors[t.status] || '#94a3b8';
+                const shortPid = t.patient_id ? t.patient_id.slice(0, 8) + '…' : 'Walk-in';
+                const costHtml = est
+                    ? `<span style="color: ${costColors[est.status] || '#cbd5e1'}; font-weight: 700; text-transform: uppercase; font-size: 0.74rem;">${est.status}</span><br><small style="color: #cbd5e1;">₹${Number(est.total_estimated_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</small>`
+                    : '<span style="color: #64748b; font-size: 0.78rem;">Not Set</span>';
+
+                return `
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem;">
+                        <td style="padding: 14px 12px; font-weight: 800; color: #38bdf8;">#${t.num}</td>
+                        <td style="padding: 14px 12px;">
+                            <strong style="color: #fff;">${t.patient_name || 'Patient'}</strong><br>
+                            <small style="color: var(--text-muted);" title="${t.patient_id || ''}">ID: ${shortPid} ${t.patient_age ? '• ' + t.patient_age + ' yrs' : ''} ${t.patient_phone ? '• ' + t.patient_phone : ''}</small>
+                        </td>
+                        <td style="padding: 14px 12px;">
+                            <strong style="color: #e2e8f0;">${d.name || 'Doctor'}</strong><br>
+                            <small style="color: var(--text-muted);">${d.specialization || 'General'}</small>
+                        </td>
+                        <td style="padding: 14px 12px; color: #cbd5e1; font-size: 0.82rem;">${t.created_at ? new Date(t.created_at).toLocaleString() : '-'}</td>
+                        <td style="padding: 14px 12px;">
+                            <span style="background: rgba(255,255,255,0.06); color: ${sColor}; border: 1px solid ${sColor}44; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">${t.status}</span>
+                        </td>
+                        <td style="padding: 14px 12px;">${costHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* ── Wire all sidebar buttons and links ── */
+        function wireSidebar() {
+            document.querySelectorAll('.sidebar .nav-item').forEach(navItem => {
+                const text = navItem.textContent.trim().toLowerCase();
+                if (text.includes('hospital profile') || text.includes('overview')) {
+                    navItem.setAttribute('data-section', 'overview');
+                    navItem.onclick = (e) => showSection(e, 'overview');
+                } else if (text.includes('doctors')) {
+                    navItem.setAttribute('data-section', 'doctors');
+                    navItem.onclick = (e) => showSection(e, 'doctors');
+                } else if (text.includes('patients')) {
+                    navItem.setAttribute('data-section', 'patients');
+                    navItem.onclick = (e) => showSection(e, 'patients');
+                } else if (text.includes('services')) {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        showSection(null, 'overview');
+                        setTimeout(() => document.getElementById('servicesPanel')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                    };
+                } else if (text.includes('departments')) {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        showSection(null, 'overview');
+                        setTimeout(() => document.getElementById('metricsRow')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                    };
+                } else if (text.includes('facilities') || text.includes('infrastructure')) {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        showSection(null, 'overview');
+                        setTimeout(() => document.getElementById('equipPanel')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                    };
+                } else if (text.includes('gallery')) {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        showSection(null, 'overview');
+                        setTimeout(() => document.getElementById('galleryPanel')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                    };
+                } else if (text.includes('location')) {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        showSection(null, 'overview');
+                        setTimeout(() => document.getElementById('addressCard')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                    };
+                } else if (text.includes('settings')) {
+                    navItem.onclick = (e) => showSection(e, 'edit-profile');
+                } else if (text.includes('logout')) {
+                    navItem.onclick = (e) => handleAdminLogout(e);
+                } else {
+                    navItem.onclick = (e) => {
+                        e.preventDefault();
+                        alert(`"${navItem.textContent.trim()}" is managed from Edit Profile.`);
+                    };
+                }
+            });
+        }
+
+        // Image Previews
         ['epBannerUpload', 'epAboutUpload', 'epInfraUpload', 'epEquipUpload', 'epExteriorUpload'].forEach(id => {
             document.getElementById(id)?.addEventListener('change', function (e) {
                 const file = e.target.files[0];
                 if (file) {
                     const previewId = id.replace('Upload', 'Preview');
                     const reader = new FileReader();
-                    reader.onload = (e) => document.getElementById(previewId).src = e.target.result;
+                    reader.onload = (e) => {
+                        const target = document.getElementById(previewId);
+                        if (target) target.src = e.target.result;
+                    };
                     reader.readAsDataURL(file);
                 }
             });
         });
 
-        loadDashboard();
+        // Initialize dashboard and sidebar
+        wireSidebar();
+        loadDashboard().then(() => loadDoctorsList());
     </script>
 </body>
 

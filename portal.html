@@ -764,7 +764,9 @@
                 <i data-lucide="shield-check"></i> Medi<span class="logo-accent">Q</span>
             </a>
             <div class="nav-actions">
-                <span style="color: #94a3b8; font-weight: 700; font-size: 0.9rem;">PATIENT PORTAL</span>
+                <a href="dashboards/user.html" style="background: rgba(14, 165, 233, 0.12); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3); padding: 6px 14px; border-radius: 100px; text-decoration: none; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                    <i data-lucide="layout-dashboard" size="14"></i> My Dashboard
+                </a>
             </div>
         </div>
     </nav>
@@ -912,27 +914,66 @@
     <!-- Token Modal -->
     <div id="tokenModal" class="modal-overlay">
         <div class="modal-card">
-            <div
-                style="background: rgba(16, 185, 129, 0.1); width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; color: var(--accent-teal);">
-                <i data-lucide="ticket" size="40"></i>
+            <div id="tokenFormContainer">
+                <div
+                    style="background: rgba(16, 185, 129, 0.1); width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; color: var(--accent-teal);">
+                    <i data-lucide="ticket" size="40"></i>
+                </div>
+                <h2 style="font-family: 'Outfit'; font-size: 2rem; margin-bottom: 8px;">Confirm Token</h2>
+                <p id="modalDocName" style="color: #94a3b8; font-weight: 600;">Booking for Dr. Anonymous</p>
+
+                <div class="input-group">
+                    <label>Your Full Name</label>
+                    <input type="text" id="pName" placeholder="e.g. John Doe">
+
+                    <label>Age</label>
+                    <input type="number" id="pAge" placeholder="e.g. 25" min="1" max="120">
+
+                    <label>Email Address (for notification)</label>
+                    <input type="email" id="pEmail" placeholder="example@email.com">
+
+                    <!-- Optional Rating & Feedback for this Hospital -->
+                    <div style="margin-top: 8px; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase;">Rate Us & Feedback</span>
+                            <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">(Optional)</span>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-bottom: 10px; cursor: pointer;" id="portalStarContainer">
+                            <span class="p-star" data-val="1" onclick="selectPortalStar(1)" style="font-size: 1.6rem; color: #475569; transition: transform 0.15s, color 0.15s;">★</span>
+                            <span class="p-star" data-val="2" onclick="selectPortalStar(2)" style="font-size: 1.6rem; color: #475569; transition: transform 0.15s, color 0.15s;">★</span>
+                            <span class="p-star" data-val="3" onclick="selectPortalStar(3)" style="font-size: 1.6rem; color: #475569; transition: transform 0.15s, color 0.15s;">★</span>
+                            <span class="p-star" data-val="4" onclick="selectPortalStar(4)" style="font-size: 1.6rem; color: #475569; transition: transform 0.15s, color 0.15s;">★</span>
+                            <span class="p-star" data-val="5" onclick="selectPortalStar(5)" style="font-size: 1.6rem; color: #475569; transition: transform 0.15s, color 0.15s;">★</span>
+                        </div>
+                        <input type="hidden" id="portalRatingVal" value="5">
+                        <input type="hidden" id="portalStarInteracted" value="false">
+                        <input type="text" id="portalFeedbackText" placeholder="Write feedback for this hospital (optional)…" style="margin-bottom: 0; padding: 12px 16px; font-size: 0.88rem; width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(15,23,42,0.6); color: #fff;">
+                    </div>
+
+                    <div id="bookingErrorMsg" style="display:none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 12px 14px; border-radius: 12px; font-size: 0.86rem; margin-bottom: 16px; text-align: left;"></div>
+
+                    <button class="btn-confirm" id="confirmBtn">Confirm & Generate Token</button>
+                    <button
+                        style="background:none; border:none; color:#64748b; width:100%; margin-top:20px; cursor:pointer; font-weight:700;"
+                        onclick="closeModal()">Cancel</button>
+                </div>
             </div>
-            <h2 style="font-family: 'Outfit'; font-size: 2rem; margin-bottom: 8px;">Confirm Token</h2>
-            <p id="modalDocName" style="color: #94a3b8; font-weight: 600;">Booking for Dr. Anonymous</p>
 
-            <div class="input-group">
-                <label>Your Full Name</label>
-                <input type="text" id="pName" placeholder="e.g. John Doe">
-
-                <label>Age</label>
-                <input type="number" id="pAge" placeholder="e.g. 25">
-
-                <label>Email Address (for notification)</label>
-                <input type="email" id="pEmail" placeholder="example@email.com">
-
-                <button class="btn-confirm" id="confirmBtn">Confirm & Generate Token</button>
-                <button
-                    style="background:none; border:none; color:#64748b; width:100%; margin-top:20px; cursor:pointer; font-weight:700;"
-                    onclick="closeModal()">Cancel</button>
+            <!-- Booking Success Summary -->
+            <div id="bookingSuccessContainer" style="display: none; text-align: center;">
+                <div style="background: rgba(34, 197, 94, 0.15); width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #4ade80;">
+                    <i data-lucide="check-circle" size="40"></i>
+                </div>
+                <h2 style="font-family: 'Outfit'; font-size: 1.65rem; color: #fff; margin-bottom: 8px;">Your token has been successfully booked!</h2>
+                <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 18px; margin: 18px 0; text-align: left; font-size: 0.9rem; color: #cbd5e1;">
+                    <p style="margin: 0 0 8px;"><strong>Token Number:</strong> <span id="succTokenNum" style="color: #38bdf8; font-weight: 800; font-size: 1.1rem;">#-</span></p>
+                    <p style="margin: 0 0 8px;"><strong>Patient Name:</strong> <span id="succPatientName">-</span></p>
+                    <p style="margin: 0 0 8px;"><strong>Doctor Name:</strong> <span id="succDoctorName">-</span></p>
+                    <p style="margin: 0;"><strong>Hospital Name:</strong> <span id="succHospitalName">-</span></p>
+                </div>
+                <div id="succEmailBanner" style="padding: 12px 14px; border-radius: 12px; font-size: 0.86rem; margin-bottom: 20px; text-align: left; line-height: 1.45;"></div>
+                <button class="btn-confirm" onclick="window.location.href='dashboards/user.html'">Open Live Queue Dashboard</button>
+                <button style="background:none; border:none; color:#94a3b8; width:100%; margin-top:16px; cursor:pointer; font-weight:700;" onclick="closeModal()">Close</button>
             </div>
         </div>
     </div>
@@ -948,16 +989,41 @@
         let hospWaConfig = null;
 
         async function initPortal() {
-            if (!hospitalId) {
-                window.location.href = 'index.html';
-                return;
+            let hId = hospitalId;
+            
+            // If no hospital ID in URL, route authenticated patients to their dashboard or find first active hospital
+            if (!hId) {
+                try {
+                    const { data: { session } } = await window.supabaseClient.auth.getSession();
+                    if (session && session.user) {
+                        window.location.replace('dashboards/user.html');
+                        return;
+                    }
+                } catch(e) {}
+
+                const { data: firstHosp } = await window.supabaseClient
+                    .from('hospitals')
+                    .select('id')
+                    .not('name', 'ilike', '%Sangameshwar%')
+                    .limit(1)
+                    .maybeSingle();
+                
+                if (firstHosp) {
+                    hId = firstHosp.id;
+                    // Update URL without reload
+                    const newUrl = window.location.pathname + '?hosp=' + hId;
+                    window.history.replaceState({}, '', newUrl);
+                } else {
+                    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#94a3b8;font-size:1.2rem;text-align:center;padding:40px;">No hospitals registered yet.<br><a href="index.html" style="color:#0ea5e9;">Go Back</a></div>';
+                    return;
+                }
             }
 
             // 1. Load Hospital
             const { data: hosp } = await window.supabaseClient
                 .from('hospitals')
                 .select('*')
-                .eq('id', hospitalId)
+                .eq('id', hId)
                 .single();
 
             if (hosp) {
@@ -1056,11 +1122,14 @@
                 }
             }
 
-            // 2. Load Doctors
-            const { data: doctors } = await window.supabaseClient
+            // 2. Load Approved Doctors only (hide pending verification requests)
+            const { data: rawDoctors } = await window.supabaseClient
                 .from('profiles')
                 .select('*')
                 .eq('hospital_id', hospitalId);
+
+            // Filter out pending and rejected doctor accounts
+            const doctors = (rawDoctors || []).filter(d => d.status !== 'pending' && d.status !== 'rejected');
 
             const grid = document.getElementById('doctorGrid');
             grid.innerHTML = '';
@@ -1158,9 +1227,53 @@
                 .subscribe();
         }
 
-        function openBooking(doc) {
+        
+        let portalSelectedRating = 5;
+        function selectPortalStar(val) {
+            portalSelectedRating = val;
+            document.getElementById('portalRatingVal').value = val;
+            document.getElementById('portalStarInteracted').value = 'true';
+            const stars = document.querySelectorAll('#portalStarContainer .p-star');
+            stars.forEach((s, idx) => {
+                if (idx < val) {
+                    s.style.color = '#facc15';
+                    s.style.transform = 'scale(1.1)';
+                } else {
+                    s.style.color = '#475569';
+                    s.style.transform = 'scale(1)';
+                }
+            });
+        }
+
+        let _isBookingSubmitting = false;
+
+        function showBookingError(msg) {
+            const errEl = document.getElementById('bookingErrorMsg');
+            if (errEl) {
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            } else {
+                alert(msg);
+            }
+        }
+
+        async function openBooking(doc) {
             selectedDocId = doc.id;
             document.getElementById('modalDocName').textContent = `Booking for ${doc.name}`;
+            document.getElementById('tokenFormContainer').style.display = 'block';
+            document.getElementById('bookingSuccessContainer').style.display = 'none';
+            const errEl = document.getElementById('bookingErrorMsg');
+            if (errEl) errEl.style.display = 'none';
+
+            // Pre-fill registered email if field is empty
+            const emailInput = document.getElementById('pEmail');
+            if (emailInput && !emailInput.value.trim()) {
+                try {
+                    const { data: { session } } = await window.supabaseClient.auth.getSession();
+                    if (session?.user?.email) emailInput.value = session.user.email;
+                } catch (e) {}
+            }
+
             document.getElementById('tokenModal').style.display = 'flex';
         }
 
@@ -1169,11 +1282,17 @@
         }
 
         document.getElementById('confirmBtn').onclick = async () => {
+            if (_isBookingSubmitting) return;
+            const btn = document.getElementById('confirmBtn');
+            const errEl = document.getElementById('bookingErrorMsg');
+            if (errEl) errEl.style.display = 'none';
+
             const { data: { session } } = await window.supabaseClient.auth.getSession();
 
             if (!session) {
-                alert("Login Required: Please login to book your token.");
-                window.location.href = 'auth.html';
+                if (confirm("Sign In Required: Please sign in or create an account to book and track your live queue token. Open login page now?")) {
+                    window.location.href = 'auth.html?role=patient';
+                }
                 return;
             }
 
@@ -1181,9 +1300,16 @@
             const age = document.getElementById('pAge').value.trim();
             const email = document.getElementById('pEmail').value.trim();
 
-            if (!name || !age || !email) return alert('Please fill your details.');
+            if (!name) return showBookingError('Please enter your full name.');
+            const parsedAge = parseInt(age, 10);
+            if (!age || isNaN(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+                return showBookingError('Please enter a valid age between 1 and 120.');
+            }
+            if (!window.EmailService || !window.EmailService.isValidEmail(email)) {
+                return showBookingError('Please enter a valid email address for your confirmation email.');
+            }
 
-            const btn = document.getElementById('confirmBtn');
+            _isBookingSubmitting = true;
             btn.disabled = true;
             btn.textContent = 'Verifying & Generating...';
 
@@ -1210,7 +1336,7 @@
                         doctor_id: selectedDocId,
                         patient_id: session.user.id, // Mandatory User ID
                         patient_name: name,
-                        patient_age: parseInt(age),
+                        patient_age: parsedAge,
                         patient_phone: email,
                         num: nextNum,
                         status: 'pending'
@@ -1221,21 +1347,87 @@
                 if (error) {
                     // Check if it's our Business Rule exception
                     if (error.message.includes('Limit Reached') || error.message.includes('Hospital Limit') || error.message.includes('one hospital per day')) {
-                        return alert(`Access Denied: ${error.message}`);
+                        return showBookingError(`Access Denied: ${error.message}`);
                     }
                     throw error;
                 }
 
-                // Email Notification
+                if (!data || !data.id || !data.num) {
+                    throw new Error('Token booking could not be confirmed by the database.');
+                }
+
+                const savedTokenNum = data.num;
+                const savedPatientName = data.patient_name || name;
                 const hospName = document.getElementById('mainHospName').innerText || 'Hospital';
                 const docName = document.getElementById('modalDocName').textContent.replace('Booking for ', '');
-                await window.EmailService.sendEmail(email, name, nextNum, docName, hospName);
 
-                alert(`SUCCESS! Your token is #${nextNum} for today.`);
-                closeModal();
+                // Send Confirmation Email ONLY after successful Supabase insertion
+                btn.textContent = 'Sending Confirmation Email...';
+                let emailResult = { success: false, error: 'EmailService unavailable.' };
+                try {
+                    emailResult = await window.EmailService.sendEmail(
+                        email,
+                        savedPatientName,
+                        savedTokenNum,
+                        docName,
+                        hospName,
+                        data.id
+                    );
+                } catch (emailErr) {
+                    console.error('Confirmation email exception:', emailErr);
+                    emailResult = { success: false, error: emailErr?.message || 'Email delivery failed.' };
+                }
+
+                // Save optional rating & feedback if user provided it
+                try {
+                    const hasInteracted = document.getElementById('portalStarInteracted')?.value === 'true';
+                    const feedbackMsg = document.getElementById('portalFeedbackText')?.value.trim();
+                    const ratingNum = parseInt(document.getElementById('portalRatingVal')?.value || '5', 10);
+                    
+                    if (hasInteracted || feedbackMsg) {
+                        const curHospId = hospitalId || (new URLSearchParams(window.location.search).get('hosp'));
+                        if (curHospId) {
+                            await window.supabaseClient.from('hospital_feedback').insert({
+                                hospital_id: curHospId,
+                                patient_id: session.user.id,
+                                patient_name: savedPatientName,
+                                patient_email: email,
+                                rating: ratingNum,
+                                category: 'Token Booking & OPD',
+                                feedback_text: feedbackMsg || 'Rated ' + ratingNum + ' stars'
+                            });
+                        }
+                    }
+                } catch(fbErr) {
+                    console.warn('Optional feedback notice:', fbErr);
+                }
+
+                // Display Booking Success Card with actual saved token details & email status
+                document.getElementById('succTokenNum').textContent = `#${savedTokenNum}`;
+                document.getElementById('succPatientName').textContent = savedPatientName;
+                document.getElementById('succDoctorName').textContent = docName;
+                document.getElementById('succHospitalName').textContent = hospName;
+
+                const emailBanner = document.getElementById('succEmailBanner');
+                if (emailResult && emailResult.success) {
+                    emailBanner.style.background = 'rgba(34, 197, 94, 0.14)';
+                    emailBanner.style.border = '1px solid rgba(34, 197, 94, 0.35)';
+                    emailBanner.style.color = '#4ade80';
+                    emailBanner.textContent = '✓ Your confirmation email has been sent successfully!';
+                } else {
+                    emailBanner.style.background = 'rgba(245, 158, 11, 0.14)';
+                    emailBanner.style.border = '1px solid rgba(245, 158, 11, 0.35)';
+                    emailBanner.style.color = '#facc15';
+                    emailBanner.textContent = '⚠ Your token is booked, but the confirmation email could not be sent. Please contact the hospital if necessary.';
+                }
+
+                document.getElementById('tokenFormContainer').style.display = 'none';
+                document.getElementById('bookingSuccessContainer').style.display = 'block';
+                lucide.createIcons();
             } catch (err) {
-                alert(err.message);
+                showBookingError(err.message || 'Booking failed. Please try again.');
             } finally {
+                _isBookingSubmitting = false;
                 btn.disabled = false;
                 btn.textContent = 'Confirm & Generate Token';
             }

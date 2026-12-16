@@ -715,7 +715,7 @@
                     giving doctors control and patients peace of mind.
                 </p>
                 <div class="hero-cta">
-                    <a href="auth.html?role=admin" class="btn-cta-primary">
+                    <a href="auth.html?role=hospital&mode=register" class="btn-cta-primary">
                         <i data-lucide="building-2" size="18"></i>
                         <span data-i18n="reg_hosp">Register Your Hospital</span>
                     </a>
@@ -863,7 +863,7 @@
                 <!-- NORMAL USER LOGIN (Google) -->
                 <div class="service-card"
                     style="text-align: center; border: 2px solid #f1f5f9; cursor: pointer; transition: all 0.3s;"
-                    onclick="loginWithGoogle()">
+                    onclick="window.location.href='auth.html?role=patient'">
                     <div class="service-icon" style="background: #fff; border: 1px solid #e2e8f0;">
                         <img src="https://www.google.com/favicon.ico" style="width: 20px;" alt="Google">
                     </div>
@@ -876,7 +876,7 @@
                 <!-- HOSPITAL LOGIN -->
                 <div class="service-card"
                     style="text-align: center; border: 2px solid #f1f5f9; cursor: pointer; transition: all 0.3s;"
-                    onclick="window.location.href='auth.html?role=admin'">
+                    onclick="window.location.href='auth.html?role=hospital&mode=login'">
                     <div class="service-icon"><i data-lucide="building-2" size="24"></i></div>
                     <h3>Hospital Portal</h3>
                     <p>Administrators can register their facility, manage doctors, and monitor live hospital metrics.
@@ -887,7 +887,7 @@
                 <!-- DOCTOR LOGIN -->
                 <div class="service-card"
                     style="text-align: center; border: 2px solid #f1f5f9; cursor: pointer; transition: all 0.3s;"
-                    onclick="window.location.href='auth.html?role=doctor'">
+                    onclick="window.location.href='auth.html?role=doctor&mode=login'">
                     <div class="service-icon"><i data-lucide="stethoscope" size="24"></i></div>
                     <h3>Doctor View</h3>
                     <p>Verified specialists can manage their live patient queue and send real-time turn notifications.
@@ -1078,12 +1078,12 @@
             </div>
 
             <div class="hs-help-grid" style="margin-top: 16px;">
-                <a href="auth.html?role=admin" class="hs-help-card"
+                <a href="auth.html?role=hospital&mode=login" class="hs-help-card"
                     style="flex-direction:column; text-align:center; padding:32px;">
                     <i data-lucide="building-2" size="32"></i>
                     <span data-i18n="hosp_access">Hospital Login</span>
                 </a>
-                <a href="auth.html?role=doctor" class="hs-help-card"
+                <a href="auth.html?role=doctor&mode=login" class="hs-help-card"
                     style="flex-direction:column; text-align:center; padding:32px;">
                     <i data-lucide="stethoscope" size="32"></i>
                     <span data-i18n="dr_access">Doctor Login</span>
@@ -1620,6 +1620,7 @@
                       </div>
                   `;
                 }
+                closeModal('authChoiceModal');
                 lucide.createIcons();
                 checkActiveToken();
             }
@@ -1634,7 +1635,7 @@
             window.supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: window.location.origin + window.location.pathname
+                    redirectTo: `${window.location.origin}/index.html`
                 }
             });
         }
@@ -1728,6 +1729,17 @@
         document.addEventListener('DOMContentLoaded', () => {
             checkUserSession();
             setInterval(checkActiveToken, 10000);
+
+            // Also listen for auth state changes so the profile appears
+            // immediately after Google OAuth redirects back to this page
+            window.supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_IN') {
+                    checkUserSession();
+                }
+                if (event === 'SIGNED_OUT') {
+                    window.location.reload();
+                }
+            });
         });
     </script>
 </body>
